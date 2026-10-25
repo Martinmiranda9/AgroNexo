@@ -27,6 +27,27 @@ public class Professional : BaseEntity, IAggregateRoot, ITenantScopedEntity, ISo
     /// <summary>Número de matrícula profesional (solo el número). Opcional según el rol.</summary>
     public string? LicenseNumber { get; private set; }
     public Geometry? CoverageArea { get; private set; }
+
+    /// <summary>Cómo define su zona: radio desde su ciudad, provincias o todo el país.</summary>
+    public CoverageScope CoverageScope { get; private set; } = CoverageScope.Radius;
+
+    /// <summary>Provincias que atiende cuando <see cref="CoverageScope"/> es <c>Provinces</c>; vacía en los otros casos.</summary>
+    public List<string> CoveredProvinces { get; private set; } = new();
+
+    /// <summary>Lugar desde el que trabaja (centro de su zona de cobertura). Nullable por registros existentes.</summary>
+    public string? Country { get; private set; }
+    public string? Province { get; private set; }
+    public string? City { get; private set; }
+
+    /// <summary>Presentación breve que se muestra en el perfil público.</summary>
+    public string? Bio { get; private set; }
+
+    /// <summary>Servicios que ofrece: ids del catálogo de temas del frontend (`NEED_TOPICS`).</summary>
+    public List<string> Services { get; private set; } = new();
+
+    /// <summary>Cultivos que atiende.</summary>
+    public List<CropType> Crops { get; private set; } = new();
+
     public int YearsExperience { get; private set; }
     public int MaxCapacity { get; private set; } = 20;
     public bool IsVerified { get; private set; }
@@ -38,6 +59,14 @@ public class Professional : BaseEntity, IAggregateRoot, ITenantScopedEntity, ISo
     /// Assigned by the infrastructure layer on first save.
     /// </summary>
     public long PublicId { get; private set; }
+
+    public const int BioMaxLength = 500;
+    public const int MaxServices = 8;
+    public const int ServiceIdMaxLength = 50;
+    private const int PlaceMaxLength = 100;
+
+    /// <summary>Tope de provincias marcadas: las 24 jurisdicciones de Argentina.</summary>
+    public const int MaxCoveredProvinces = 24;
 
     // Navigation properties
     public Tenant? Tenant { get; private set; }
@@ -63,7 +92,12 @@ public class Professional : BaseEntity, IAggregateRoot, ITenantScopedEntity, ISo
         bool isVerified = false,
         string? phoneNumber = null,
         string? licenseNumber = null,
-        string? email = null)
+        string? email = null,
+        string? country = null,
+        string? province = null,
+        string? city = null,
+        CoverageScope coverageScope = CoverageScope.Radius,
+        IEnumerable<string>? coveredProvinces = null)
     {
         if (tenantId == Guid.Empty)
             throw new DomainValidationException(nameof(TenantId), "El TenantId es obligatorio.");
@@ -98,8 +132,126 @@ public class Professional : BaseEntity, IAggregateRoot, ITenantScopedEntity, ISo
         PhoneNumber = ValidatePhone(phoneNumber);
         LicenseNumber = NormalizeLicense(licenseNumber);
         Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
+        SetPlace(country, province, city);
+        SetScope(coverageScope, coveredProvinces);
         IsActive = true;
         CreatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>Cambia cómo define su zona. Con <c>Provinces</c> exige al menos una provincia.</summary>
+    public void UpdateCoverageScope(CoverageScope scope, IEnumerable<string>? provinces)
+    {
+        SetScope(scope, provinces);
+        MarkUpdated();
+    }
+
+    private void SetScope(CoverageScope scope, IEnumerable<string>? provinces)
+    {
+        if (!Enum.IsDefined(scope))
+            throw new DomainValidationException(nameof(CoverageScope), "La forma de definir la zona no es válida.");
+
+        if (scope != CoverageScope.Provinces)
+        {
+            CoverageScope = scope;
+            CoveredProvinces = new List<string>();
+            return;
+        }
+
+        var result = new List<string>();
+        foreach (var province in provinces ?? Enumerable.Empty<string>())
+        {
+            var name = NormalizePlace(province, nameof(CoveredProvinces), "La provincia");
+            if (name != null && !result.Contains(name, StringComparer.OrdinalIgnoreCase))
+                result.Add(name);
+        }
+
+        if (result.Count == 0)
+            throw new DomainValidationException(nameof(CoveredProvinces), "Elegí al menos una provincia.");
+        if (result.Count > MaxCoveredProvinces)
+            throw new DomainValidationException(nameof(CoveredProvinces), $"Se pueden elegir hasta {MaxCoveredProvinces} provincias.");
+
+        CoverageScope = scope;
+        CoveredProvinces = result;
+    }
+
+    /// <summary>Cambia el lugar desde el que trabaja. Un valor vacío lo borra.</summary>
+    public void UpdateLocation(string? country, string? province, string? city)
+    {
+        SetPlace(country, province, city);
+        MarkUpdated();
+    }
+
+    /// <summary>
+    /// Datos del perfil público. Null conserva el valor actual; una lista vacía o un texto vacío lo borran.
+    /// </summary>
+    public void UpdatePublicProfile(string? bio, IEnumerable<string>? services, IEnumerable<CropType>? crops)
+    {
+        if (bio != null)
+        {
+            var value = bio.Trim();
+            if (value.Length > BioMaxLength)
+                throw new DomainValidationException(nameof(Bio), $"La presentación no puede superar los {BioMaxLength} caracteres.");
+            Bio = value.Length == 0 ? null : value;
+        }
+
+        if (services != null)
+            Services = NormalizeServices(services);
+
+        if (crops != null)
+            Crops = NormalizeCrops(crops);
+
+        MarkUpdated();
+    }
+
+    private void SetPlace(string? country, string? province, string? city)
+    {
+        Country = NormalizePlace(country, nameof(Country), "El país");
+        Province = NormalizePlace(province, nameof(Province), "La provincia");
+        City = NormalizePlace(city, nameof(City), "La ciudad");
+    }
+
+    private static string? NormalizePlace(string? value, string field, string label)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var trimmed = value.Trim();
+        if (trimmed.Length > PlaceMaxLength)
+            throw new DomainValidationException(field, $"{label} no puede superar los {PlaceMaxLength} caracteres.");
+        return trimmed;
+    }
+
+    private static List<string> NormalizeServices(IEnumerable<string> services)
+    {
+        var result = new List<string>();
+        foreach (var service in services)
+        {
+            var id = service?.Trim().ToLowerInvariant() ?? string.Empty;
+            if (id.Length == 0 || id.Length > ServiceIdMaxLength || !id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))
+                throw new DomainValidationException(nameof(Services), "El servicio no es válido.");
+
+            if (!result.Contains(id))
+                result.Add(id);
+        }
+
+        if (result.Count > MaxServices)
+            throw new DomainValidationException(nameof(Services), $"Se pueden elegir hasta {MaxServices} servicios.");
+        return result;
+    }
+
+    private static List<CropType> NormalizeCrops(IEnumerable<CropType> crops)
+    {
+        var result = new List<CropType>();
+        foreach (var crop in crops)
+        {
+            if (!Enum.IsDefined(crop))
+                throw new DomainValidationException(nameof(Crops), "El cultivo no es válido.");
+
+            if (!result.Contains(crop))
+                result.Add(crop);
+        }
+
+        return result;
     }
 
     public void UpdateProfile(

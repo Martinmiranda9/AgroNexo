@@ -31,8 +31,8 @@ App ──→ Feature ──→ Core ──→ Shared
 ```
 frontend/src/
 ├── app/          # (public): login, register, forgot-password, onboarding, welcome · (authenticated): dashboard,
-│                 # match-discovery, matches, farms · auth/continue · api/ · layout, error, not-found, globals.css
-├── features/     # app-shell, auth, onboarding, match-discovery, matches, farms
+│                 # match-discovery, matches, farms, professionals · auth/continue · api/ · layout, error, not-found, globals.css
+├── features/     # app-shell, auth, onboarding, match-discovery, matches, farms, professional-profile
 ├── ui/           # components/ (UI Kit) · layouts/ (AppShell)
 ├── core/         # models, actions, services, auth, config/{env,api}.ts
 └── shared/       # utils, hooks, constants, types
@@ -117,8 +117,8 @@ frontend/src/
 
 **Catálogo (`ui/components/`)**
 
-- **Cashmere:** `Button` (pill; `default`/`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`; tamaños `xs`–`lg` e `icon-*`; `asChild`/`render`; `loading`) · `IconButton` (`surface`: blanco con borde, para la barra de arriba) · `Badge` + `BadgeDot` (`success`, `warning`, `destructive`, `inverse`…) · `StatusIndicator` · `Input`, `Textarea`, `NativeSelect`, `InputGroup`, `PasswordInput`, `NumberInput`, `EmailField`, `InlineValidation`, `SearchInput`, `CommandSearch`, `AiAgentInput` · `Field` y familia · `Checkbox` (con `indeterminate`)/`CheckboxCard`, `RadioGroup`/`RadioCard` · `Toggle`, `ToggleGroup`, `SegmentedControl` · `Card` (+ `CardAction`), `StatCard` (`unit`, `action`, `change`; tono `brand` = dato clave en pine) · `SectionHeader` (`as`) · `Alert` · `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Collapsible`, `Tooltip` · `Toast` (`toast.success()`/`toast.error()`) · `Sidebar` y familia · `Avatar` (+ `InitialsAvatar`) · `Item`, `Empty`, `Table`, `Skeleton`, `Spinner`, `Separator`, `Kbd`, `Label` · `Progress` (`thin`/`default`/`thick`) · `Breadcrumb` · `Pagination` (+ `PaginationButton`, `pageWindow`) · `Chart` (shadcn, para recharts 3). Recetas compartidas en `_shared.ts`.
-- **Propios de AgroNexo:** `StatStrip` (tira de métricas) · `SelectionBar` (barra flotante de acciones sobre lo elegido) · `AppLayoutSkeleton` (feature `app-shell`) · `ChoiceGroup` · `IconContainer` · `PhoneInput` · `VerificationBanner`, `NeedBriefCard`, `ContactCard` · `BrandLogo`, `BrandMark`, `BrandGlow`, `GoogleButton` · `ThoughtLine`, `hairline/HairlineFigure`.
+- **Cashmere:** `Button` (pill; `default`/`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`; tamaños `xs`–`lg` e `icon-*`; `asChild`/`render`; `loading`) · `IconButton` (`surface`: blanco con borde, para la barra de arriba) · `Badge` + `BadgeDot` (`success`, `warning`, `destructive`, `inverse`…) · `StatusIndicator` · `Input`, `Textarea`, `NativeSelect`, `InputGroup`, `PasswordInput`, `NumberInput`, `EmailField`, `InlineValidation`, `SearchInput`, `CommandSearch`, `AiAgentInput` · `Field` y familia · `Checkbox` (con `indeterminate`)/`CheckboxCard`, `RadioGroup`/`RadioCard` · `Toggle`, `ToggleGroup`, `SegmentedControl`, `Tabs` · `Card` (+ `CardAction`), `StatCard` (`unit`, `action`, `change`; tono `brand` = dato clave en pine) · `SectionHeader` (`as`) · `Alert` · `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Collapsible`, `Tooltip` · `Toast` (`toast.success()`/`toast.error()`) · `Sidebar` y familia · `Avatar` (+ `InitialsAvatar`; `shape` circular o cuadrado, tamaños hasta `xl`) · `Item`, `Empty`, `Table`, `Skeleton`, `Spinner`, `Separator`, `Kbd`, `Label` · `Progress` (`thin`/`default`/`thick`) · `Breadcrumb` · `Pagination` (+ `PaginationButton`, `pageWindow`) · `Chart` (shadcn, para recharts 3). Recetas compartidas en `_shared.ts`.
+- **Propios de AgroNexo:** `StatStrip` (tira de métricas) · `ProfileCover` (portada de perfil con el degradado de cada profesión, tokens `--cover-*`) · `LocationFields` (país → provincia → ciudad, carga con `next/dynamic`) · `SelectionBar` (barra flotante de acciones sobre lo elegido) · `AppLayoutSkeleton` (feature `app-shell`) · `ChoiceGroup` · `IconContainer` · `PhoneInput` · `VerificationBanner`, `NeedBriefCard`, `ContactCard` · `BrandLogo`, `BrandMark`, `BrandGlow`, `GoogleButton` · `ThoughtLine`, `hairline/HairlineFigure`.
 
 **Checklist de cierre** (una pantalla que no lo pasa no está terminada, aunque funcione):
 
@@ -145,12 +145,13 @@ frontend/src/
 |:---|:---|:---|:---|
 | `auth` | `/login`, `/register`, `/forgot-password`, `/auth/continue` | Correo + contraseña y Google, panel de marca | Hecho |
 | `onboarding` | `/onboarding`, `/welcome/[publicId]/[kind]` | Wizard de rol, ubicación, vista previa del perfil | Hecho |
-| `app-shell` | (layout autenticado) | Sidebar de una columna por rol (búsqueda, menú, Mis campos) + barra con ruta, avisos, ayuda y perfil | Hecho |
+| `app-shell` | (layout autenticado) | Sidebar de una columna por rol (búsqueda, menú, Mis campos) + barra con ruta, avisos, ayuda y perfil (con "Mi perfil" para el profesional) | Hecho |
 | `match-discovery` | `/match-discovery` | Búsqueda asistida con Gemini, ficha de necesidad, ranking, enviar solicitud | Hecho |
 | `matches` | `/matches` | Solicitudes con estados, aceptar/rechazar | Hecho |
 | `farms` | `/farms`, `/farms/[id]` | Campos con resumen, equipo y tablero (lotes, campañas, actividades con selección en lote y paginación) | En curso |
 | Dashboard | `/dashboard` | Panel del profesional: resumen de solicitudes y las que esperan respuesta | Hecho |
-| Landing · `profile` | — | `/` redirige a `/login`; perfil sin ruta todavía | Pendiente |
+| `professional-profile` | `/professionals/[publicId]` | Perfil público del profesional (portada por profesión, verificado, cifras, pestañas Sobre mí y Zona de trabajo); "Ver perfil" abre diálogo en escritorio y página en celular; el dueño lo edita en un `Drawer` con borrador de IA (Gemini) | Hecho |
+| Landing | — | `/` redirige a `/login` | Pendiente |
 
 Navegación: Productor → Buscar · Mis solicitudes · Campos. Profesional → Panel · Solicitudes · Campos.
 

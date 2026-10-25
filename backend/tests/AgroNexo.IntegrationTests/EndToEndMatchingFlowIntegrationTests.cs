@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using AgroNexo.Application.Common.DTOs;
 using AgroNexo.Application.Common.Models;
@@ -61,7 +61,9 @@ public class EndToEndMatchingFlowIntegrationTests : IntegrationTestBase
             LicenseNumber = "MP-12345",
             Specialty = "Nutrición de Suelos",
             YearsExperience = 12,
-            MaxCapacity = 25
+            MaxCapacity = 25,
+            Province = "Córdoba",
+            City = "Córdoba"
         };
 
         var profClient = CreateClientWithAuth(profAuth0Id, "Professional");

@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Interfaces;
+﻿using AgroNexo.Application.Common.Interfaces;
 using AgroNexo.Application.Matching.DTOs;
 using AgroNexo.Domain.Entities;
 using AgroNexo.Domain.Exceptions;
@@ -100,6 +100,7 @@ public class CreateMatchUseCase : ICreateMatchUseCase
             ProducerId = producer.Id,
             ProducerName = $"{producer.FirstName} {producer.LastName}".Trim(),
             ProfessionalId = professional.Id,
+            ProfessionalPublicId = professional.PublicId,
             ProfessionalName = $"{professional.FirstName} {professional.LastName}".Trim(),
             Specialty = professional.Specialty,
             Status = match.Status,

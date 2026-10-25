@@ -1,6 +1,7 @@
 // Ojo: nada de `react-phone-number-input` acá. Este archivo lo importan Server Components (onboarding/welcome
 // page) y esa librería extiende React.Component: con el React de servidor revienta ("Super expression…") y da 500.
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { AR_PROVINCES, remoteCoverageLabel, type CoverageScope } from '@/shared/constants/coverage';
 import { parseMulti } from '../lib/values';
 import type {
   FieldDef,
@@ -42,6 +43,14 @@ const LOOKING_FOR = [
 ];
 
 const COVERAGE_RADIUS = ['25', '50', '100', '200', '500'].map((km) => ({ value: km, label: `${km} km a la redonda` }));
+
+/** Los remotos (contador, abogado, inversionista) no miden en km: atienden todo el país o algunas provincias. */
+const REMOTE_SCOPES = [
+  { value: 'Nationwide', label: 'Todo el país', description: 'Atendés productores de cualquier provincia.' },
+  { value: 'Provinces', label: 'Provincias que atiendo', description: 'Elegí una o más provincias.' },
+];
+const PROVINCE_OPTIONS = AR_PROVINCES.map((name) => ({ value: name, label: name }));
+const coversProvinces = (v: FormValues) => v.coverageScope === 'Provinces';
 
 const personalFields: FieldDef[] = [
   { kind: 'text', name: 'firstName', label: 'Nombre', placeholder: 'Ej: Martín', required: true, maxLength: 100, autoComplete: 'given-name' },
@@ -137,6 +146,15 @@ const PROFESSIONAL_COPY: Record<Exclude<RegistrationKind, 'producer'>, Professio
   investor: { roleLabel: 'Inversionista', specialtyPlaceholder: 'Ej: Financiamiento de campañas', coverageRequired: false, requiresLicense: false },
 };
 
+/** El agrónomo mide su zona en km desde su ciudad; el resto trabaja a distancia (todo el país o provincias). */
+export const coversByRadius = (kind: Exclude<RegistrationKind, 'producer'>): boolean => PROFESSIONAL_COPY[kind].coverageRequired;
+
+/** Alcance de la zona para la vista previa: "100 km", "Todo el país" o "Córdoba y Santa Fe". */
+function zoneText(v: FormValues, byRadius: boolean): string {
+  if (byRadius) return `${v.coverageRadius} km`;
+  return remoteCoverageLabel(v.coverageScope as CoverageScope, parseMulti(v.coveredProvinces)) ?? 'Provincias a elegir';
+}
+
 function professionalFlow(kind: Exclude<RegistrationKind, 'producer'>): RegistrationFlow {
   const { roleLabel, specialtyPlaceholder, coverageRequired, requiresLicense } = PROFESSIONAL_COPY[kind];
 
@@ -144,7 +162,13 @@ function professionalFlow(kind: Exclude<RegistrationKind, 'producer'>): Registra
     kind,
     roleLabel,
     submitLabel: 'Crear cuenta',
-    initialValues: { ...DEFAULT_LOCATION, coverageRadius: '100', yearsExperience: '0', maxCapacity: '3' },
+    initialValues: {
+      ...DEFAULT_LOCATION,
+      coverageRadius: '100',
+      coverageScope: coverageRequired ? 'Radius' : 'Nationwide',
+      yearsExperience: '0',
+      maxCapacity: '3',
+    },
     steps: [
       {
         id: 'personal',
@@ -183,17 +207,32 @@ function professionalFlow(kind: Exclude<RegistrationKind, 'producer'>): Registra
         title: 'Tu zona de trabajo',
         subtitle: coverageRequired
           ? 'Indicá desde dónde atendés y hasta dónde llegás.'
-          : 'Indicá desde dónde atendés. Dejalo vacío si trabajás de forma remota.',
+          : 'Indicá desde dónde trabajás y en qué provincias atendés.',
         aside: 'Los productores dentro de tu zona de cobertura te ven primero.',
         fields: [
-          { kind: 'location', levels: ['country', 'province', 'city'], required: coverageRequired },
-          {
-            kind: 'select',
-            name: 'coverageRadius',
-            label: 'Radio de cobertura',
-            options: COVERAGE_RADIUS,
-            hint: 'Se mide desde tu ciudad. Si no la elegís, desde el centro de la provincia.',
-          },
+          { kind: 'location', levels: ['country', 'province', 'city'], required: true, cityRequired: true },
+          ...(coverageRequired
+            ? [
+                {
+                  kind: 'select',
+                  name: 'coverageRadius',
+                  label: 'Radio de cobertura',
+                  options: COVERAGE_RADIUS,
+                  hint: 'Se mide desde tu ciudad.',
+                } as const,
+              ]
+            : [
+                { kind: 'choice', name: 'coverageScope', label: 'Dónde atendés', required: true, options: REMOTE_SCOPES } as const,
+                {
+                  kind: 'choice',
+                  name: 'coveredProvinces',
+                  label: 'Provincias que atendés',
+                  multiple: true,
+                  required: true,
+                  options: PROVINCE_OPTIONS,
+                  visibleWhen: coversProvinces,
+                } as const,
+              ]),
         ],
       },
     ],
@@ -207,7 +246,7 @@ function professionalFlow(kind: Exclude<RegistrationKind, 'producer'>): Registra
         { icon: 'clock', text: step >= 1 && v.yearsExperience ? `${v.yearsExperience} años de experiencia` : undefined },
         {
           icon: 'compass',
-          text: step >= 2 && v.province ? `${[v.city, v.province].filter(Boolean).join(', ')} · ${v.coverageRadius} km` : undefined,
+          text: step >= 2 && v.province ? `${[v.city, v.province].filter(Boolean).join(', ')} · ${zoneText(v, coverageRequired)}` : undefined,
         },
       ],
     }),

@@ -1,4 +1,4 @@
-using AgroNexo.Application.Identity.DTOs;
+﻿using AgroNexo.Application.Identity.DTOs;
 using AgroNexo.Application.Identity.UseCases;
 using AgroNexo.Domain.Entities;
 using AgroNexo.Domain.Enums;
@@ -92,7 +92,9 @@ public class RegisterUserUseCaseTests
             MaxCapacity = 30,
             PhoneNumber = "+5493511234567",
             LicenseNumber = "MP-1234",
-            Email = "luciana@example.com"
+            Email = "luciana@example.com",
+            Province = "Buenos Aires",
+            City = "Pergamino"
         };
 
         _producerRepoMock.Setup(r => r.GetByFirebaseUidAsync("auth0|pro1", It.IsAny<CancellationToken>()))
@@ -176,7 +178,9 @@ public class RegisterUserUseCaseTests
         LastName = "Fernandez",
         Role = role,
         PhoneNumber = "+5493511234567",
-        LicenseNumber = license
+        LicenseNumber = license,
+        Province = "Buenos Aires",
+        City = "Pergamino"
     };
 
     [Fact]

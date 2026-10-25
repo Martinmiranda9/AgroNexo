@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Helpers;
+﻿using AgroNexo.Application.Common.Helpers;
 using AgroNexo.Domain.Common;
 using AgroNexo.Application.Identity.DTOs;
 using AgroNexo.Domain.Entities;
@@ -92,6 +92,8 @@ public class RegisterUserUseCase : IRegisterUserUseCase
         {
             var role = request.Role ?? ProfessionalRole.Agronomist;
             EnsureLicenseNumber(role, request.LicenseNumber);
+            EnsurePlace(request.Province, request.City);
+            EnsureCoverageScope(role, request.CoverageScope);
             var coveragePolygon = GeometryHelper.CreatePolygon(request.CoverageAreaCoordinates);
 
             var professional = new Professional(
@@ -107,7 +109,12 @@ public class RegisterUserUseCase : IRegisterUserUseCase
                 coveragePolygon,
                 phoneNumber: request.PhoneNumber,
                 licenseNumber: request.LicenseNumber,
-                email: request.Email);
+                email: request.Email,
+                country: request.Country,
+                province: request.Province,
+                city: request.City,
+                coverageScope: request.CoverageScope,
+                coveredProvinces: request.CoveredProvinces);
 
             await _professionalRepository.AddAsync(professional, cancellationToken);
             userId = professional.Id;
@@ -164,6 +171,25 @@ public class RegisterUserUseCase : IRegisterUserUseCase
     /// <summary>
     /// Regla de negocio: la matrícula es obligatoria para Agronomist, Accountant y Lawyer.
     /// </summary>
+    /// <summary>
+    /// Provincia y ciudad del profesional: arman su perfil público y su ubicación en el resto de la app, así que se
+    /// exigen siempre, también a quien trabaja a distancia.
+    /// </summary>
+    public static void EnsurePlace(string? province, string? city)
+    {
+        if (string.IsNullOrWhiteSpace(province))
+            throw new DomainValidationException("Province", "La provincia es obligatoria.");
+        if (string.IsNullOrWhiteSpace(city))
+            throw new DomainValidationException("City", "La ciudad es obligatoria.");
+    }
+
+    /// <summary>El agrónomo tiene que llegar al campo: su zona es siempre un radio desde su ciudad.</summary>
+    public static void EnsureCoverageScope(ProfessionalRole role, CoverageScope scope)
+    {
+        if (role == ProfessionalRole.Agronomist && scope != CoverageScope.Radius)
+            throw new DomainValidationException("CoverageScope", "El agrónomo define su zona con un radio desde su ciudad.");
+    }
+
     public static void EnsureLicenseNumber(ProfessionalRole role, string? licenseNumber)
     {
         bool requiresLicense = role is ProfessionalRole.Agronomist

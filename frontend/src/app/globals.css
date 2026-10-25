@@ -160,6 +160,29 @@
   --pop-purple: var(--color-sage-100);
   --pop-purple-foreground: var(--color-sage-700);
 
+  /* Portada del perfil del profesional: un degradado difuminado por profesión, siempre dentro de la paleta
+     (se distinguen por luminosidad, no por tono). Lo consume `ui/components/ProfileCover`. */
+  --cover-agronomist:
+    radial-gradient(120% 140% at 15% 20%, var(--color-field-700) 0%, transparent 60%),
+    radial-gradient(90% 120% at 85% 90%, var(--color-field-200) 0%, transparent 65%),
+    linear-gradient(120deg, var(--color-field-600), var(--color-field-400));
+  --cover-accountant:
+    radial-gradient(120% 140% at 20% 15%, var(--color-sage-400) 0%, transparent 60%),
+    radial-gradient(90% 120% at 85% 85%, var(--color-field-100) 0%, transparent 65%),
+    linear-gradient(120deg, var(--color-sage-300), var(--color-field-300));
+  --cover-lawyer:
+    radial-gradient(120% 140% at 80% 20%, var(--color-field-600) 0%, transparent 55%),
+    radial-gradient(100% 130% at 10% 90%, var(--color-pine) 0%, transparent 70%),
+    linear-gradient(120deg, var(--color-field-900), var(--color-sage-700));
+  --cover-investor:
+    radial-gradient(120% 140% at 15% 85%, var(--color-pine) 0%, transparent 55%),
+    radial-gradient(100% 130% at 90% 15%, var(--color-field-200) 0%, transparent 60%),
+    linear-gradient(120deg, var(--color-field-800), var(--color-field-500));
+  /* Rol "Otro" y cualquier caso sin profesión conocida. */
+  --cover-neutral:
+    radial-gradient(120% 140% at 20% 20%, var(--color-sage-300) 0%, transparent 60%),
+    linear-gradient(120deg, var(--color-sage-200), var(--color-sage-100));
+
   /* Sombras de Cashmere (suaves, con hairline), teñidas de pine en vez del gris cálido original. */
   --shadow-xs: 0 0.0625rem 0.125rem color-mix(in oklch, var(--color-pine) 5%, transparent);
   --shadow-sm:

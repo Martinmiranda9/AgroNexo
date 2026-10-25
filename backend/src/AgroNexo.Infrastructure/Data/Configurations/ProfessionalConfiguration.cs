@@ -1,4 +1,5 @@
-using AgroNexo.Domain.Entities;
+﻿using AgroNexo.Domain.Entities;
+using AgroNexo.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -51,6 +52,35 @@ public class ProfessionalConfiguration : IEntityTypeConfiguration<Professional>
 
         builder.Property(p => p.CoverageArea)
             .HasColumnType("geometry");
+
+        builder.Property(p => p.CoverageScope)
+            .IsRequired()
+            .HasConversion<int>()
+            .HasDefaultValue(CoverageScope.Radius);
+
+        builder.Property(p => p.CoveredProvinces)
+            .HasColumnType("text[]")
+            .IsRequired();
+
+        builder.Property(p => p.Country)
+            .HasMaxLength(100);
+
+        builder.Property(p => p.Province)
+            .HasMaxLength(100);
+
+        builder.Property(p => p.City)
+            .HasMaxLength(100);
+
+        builder.Property(p => p.Bio)
+            .HasMaxLength(Professional.BioMaxLength);
+
+        builder.Property(p => p.Services)
+            .HasColumnType("text[]")
+            .IsRequired();
+
+        builder.Property(p => p.Crops)
+            .HasColumnType("integer[]")
+            .IsRequired();
 
         builder.Property(p => p.YearsExperience)
             .IsRequired()

@@ -1,8 +1,9 @@
 import { USER_TYPE } from '@/core/models/identity.model';
 import type { HectaresRange, ProducerType, RegisterUserRequest, SearchableRole } from '@/core/models/identity.model';
-import { PROFESSIONAL_ROLE } from '../config/flows';
+import type { CoverageScope } from '@/shared/constants/coverage';
+import { buildCoveragePolygon, findPlaceCenter } from '@/shared/utils/geo';
+import { coversByRadius, PROFESSIONAL_ROLE } from '../config/flows';
 import type { FormValues, RegistrationKind } from '../config/types';
-import { buildCoveragePolygon } from './geo';
 import { normalizePhone } from './validation';
 import { parseMulti } from './values';
 
@@ -16,6 +17,10 @@ export async function buildRegisterRequest(kind: RegistrationKind, v: FormValues
     documentNumber: clean(v.documentNumber),
     phoneNumber: normalizePhone(v.phoneNumber),
     email: clean(v.email),
+    // El productor los usa como ubicación; el profesional, como el lugar desde el que trabaja (perfil público).
+    country: clean(v.country),
+    province: clean(v.province),
+    city: clean(v.city),
   };
 
   if (kind === 'producer') {
@@ -25,19 +30,10 @@ export async function buildRegisterRequest(kind: RegistrationKind, v: FormValues
       producerType: clean(v.producerType) as ProducerType | undefined,
       hectaresRange: clean(v.hectaresRange) as HectaresRange | undefined,
       lookingFor: parseMulti(v.lookingFor) as SearchableRole[],
-      country: clean(v.country),
-      province: clean(v.province),
-      city: clean(v.city),
     };
   }
 
-  // El radio se mide desde la ciudad elegida; sin ciudad (o si el dato no trae coordenadas), desde el centro de la provincia.
-  const geoData = v.provinceCode ? await import('country-state-city') : undefined;
-  const state = geoData?.State.getStateByCodeAndCountry(v.provinceCode, v.countryCode);
-  const city = v.city ? geoData?.City.getCitiesOfState(v.countryCode, v.provinceCode).find((c) => c.name === v.city) : undefined;
-  const center = city?.latitude && city.longitude ? city : state?.latitude && state.longitude ? state : undefined;
-
-  return {
+  const professional = {
     ...base,
     userType: USER_TYPE.Professional,
     role: PROFESSIONAL_ROLE[kind],
@@ -45,8 +41,26 @@ export async function buildRegisterRequest(kind: RegistrationKind, v: FormValues
     licenseNumber: clean(v.licenseNumber),
     yearsExperience: Number(v.yearsExperience),
     maxCapacity: Number(v.maxCapacity),
+  };
+
+  // Los remotos no tienen polígono: atienden todo el país o las provincias que marcaron.
+  if (!coversByRadius(kind)) {
+    const coverageScope: CoverageScope = v.coverageScope === 'Provinces' ? 'Provinces' : 'Nationwide';
+    return {
+      ...professional,
+      coverageScope,
+      coveredProvinces: coverageScope === 'Provinces' ? parseMulti(v.coveredProvinces) : undefined,
+    };
+  }
+
+  // El radio se mide desde la ciudad elegida; sin ciudad (o si el dato no trae coordenadas), desde el centro de la provincia.
+  const center = await findPlaceCenter(v.countryCode, v.provinceCode, v.city);
+
+  return {
+    ...professional,
+    coverageScope: 'Radius',
     coverageAreaCoordinates: center
-      ? buildCoveragePolygon(Number(center.latitude), Number(center.longitude), Number(v.coverageRadius))
+      ? buildCoveragePolygon(center.latitude, center.longitude, Number(v.coverageRadius))
       : undefined,
   };
 }

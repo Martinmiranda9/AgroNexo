@@ -1,5 +1,6 @@
 import { cropLabel, topicLabel } from '@/shared/constants/need-labels';
 import type { NeedBrief, NeedUrgency } from '@/shared/types/need-brief';
+import { hasContactData } from '@/shared/utils/contact-data';
 import { ROLE_LABEL, type Urgency } from '../config/catalog';
 import type { NeedInterpretation } from './interpret-need';
 
@@ -107,9 +108,6 @@ export function briefUserInput(need: NeedInterpretation, placeLabel: string): st
   });
 }
 
-/** Link, correo o algo con forma de teléfono: datos de contacto que no deben viajar en la ficha. */
-const CONTACT_DATA = /https?:\/\/|www\.|@|\+?\d[\d\s().-]{7,}\d/i;
-
 /**
  * Valida la respuesta cruda del modelo. Devuelve `null` si no sirve (vacía, muy corta, muy larga o con datos de
  * contacto) para que se use la plantilla.
@@ -130,6 +128,6 @@ export function toBriefSummary(raw: unknown): string | null {
 
   const cleaned = summary.trim().replace(/\s+/g, ' ');
   if (cleaned.length < SUMMARY_MIN_LENGTH || cleaned.length > AI_SUMMARY_MAX_LENGTH) return null;
-  if (CONTACT_DATA.test(cleaned)) return null;
+  if (hasContactData(cleaned)) return null;
   return cleaned;
 }

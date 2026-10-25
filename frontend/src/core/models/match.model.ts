@@ -10,6 +10,8 @@ export interface Match {
   producerId: string;
   producerName: string;
   professionalId: string;
+  /** Id público del profesional, para el link a su perfil; 0 si ya no está activo. */
+  professionalPublicId?: number;
   professionalName: string;
   specialty: string;
   status: MatchStatus;
@@ -35,6 +37,8 @@ export interface MatchContact {
 export interface MatchRecommendation {
   id: string;
   professionalId: string;
+  /** Id público del profesional, para el link a su perfil. Los datos de ejemplo no lo traen. */
+  professionalPublicId?: number;
   firstName: string;
   lastName: string;
   role: ProfessionalRole;

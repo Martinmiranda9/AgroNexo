@@ -1,4 +1,4 @@
-using AgroNexo.Domain.Entities;
+﻿using AgroNexo.Domain.Entities;
 using AgroNexo.Domain.Enums;
 using AgroNexo.Domain.Interfaces;
 using AgroNexo.Infrastructure.Data;
@@ -40,6 +40,15 @@ public class ProfessionalRepository : IProfessionalRepository
             .AsNoTracking()
             .Where(p => ids.Contains(p.Id) && p.IsActive)
             .ToDictionaryAsync(p => p.Id, cancellationToken);
+    }
+
+    public async Task<Professional?> GetByPublicIdAcrossTenantsAsync(long publicId, CancellationToken cancellationToken = default)
+    {
+        // IgnoreQueryFilters is required because the public profile is read by users of any tenant.
+        return await _context.Professionals
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.PublicId == publicId && p.IsActive, cancellationToken);
     }
 
     public async Task<Professional?> GetByFirebaseUidAsync(string firebaseUid, CancellationToken cancellationToken = default)

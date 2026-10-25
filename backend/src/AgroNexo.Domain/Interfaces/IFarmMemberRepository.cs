@@ -1,4 +1,4 @@
-using AgroNexo.Domain.Entities;
+﻿using AgroNexo.Domain.Entities;
 
 namespace AgroNexo.Domain.Interfaces;
 
@@ -20,6 +20,9 @@ public interface IFarmMemberRepository
 
     /// <summary>Participaciones activas del profesional, con el campo cargado (de otro tenant).</summary>
     Task<IReadOnlyList<FarmMember>> GetActiveByProfessionalAsync(Guid professionalId, CancellationToken cancellationToken = default);
+
+    /// <summary>Campos distintos en los que participó el profesional, activos o ya terminados.</summary>
+    Task<int> CountFarmsByProfessionalAsync(Guid professionalId, CancellationToken cancellationToken = default);
 
     Task<FarmMember> AddAsync(FarmMember member, CancellationToken cancellationToken = default);
     Task UpdateAsync(FarmMember member, CancellationToken cancellationToken = default);

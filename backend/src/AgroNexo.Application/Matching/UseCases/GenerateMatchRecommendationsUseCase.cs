@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Helpers;
+﻿using AgroNexo.Application.Common.Helpers;
 using AgroNexo.Application.Matching.DTOs;
 using AgroNexo.Application.Matching.ScoringEngine;
 using AgroNexo.Domain.Entities;
@@ -132,6 +132,7 @@ public class GenerateMatchRecommendationsUseCase : IGenerateMatchRecommendations
                 {
                     Id = recommendation.Id,
                     ProfessionalId = result.ProfessionalId,
+                    ProfessionalPublicId = professional.PublicId,
                     FirstName = professional.FirstName,
                     LastName = professional.LastName,
                     Role = professional.Role,

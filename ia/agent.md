@@ -73,7 +73,7 @@ Nunca exponer entidades de dominio: DTOs de entrada (`...Request`) y salida (`..
 
 Errores en `ProblemDetails` (RFC 7807), centralizados en `ExceptionHandlingMiddleware`; los controllers no hacen try/catch. Enums serializados como string (`JsonStringEnumConverter`), JSON en camelCase.
 
-**Recursos actuales** (todos bajo `/api/v1`): `identity` (`me`, `register`), `producers`, `professionals`, `match-discovery` (+`/{id}/recommendations`), `matches` (+`/{id}/status`), `workspaces`, `farms` (+`members`, `candidates`), `farms/{farmId}/lots` (+`crops`), `farms/{farmId}/campaigns`, `farms/{farmId}/activities` (+`/{id}/status`), `farms/{farmId}/dashboard`, `health`.
+**Recursos actuales** (todos bajo `/api/v1`): `identity` (`me`, `register`), `producers`, `professionals` (`me` y el perfil público `/{publicId}`, para cualquier usuario logueado), `match-discovery` (+`/{id}/recommendations`), `matches` (+`/{id}/status`), `workspaces`, `farms` (+`members`, `candidates`), `farms/{farmId}/lots` (+`crops`), `farms/{farmId}/campaigns`, `farms/{farmId}/activities` (+`/{id}/status`), `farms/{farmId}/dashboard`, `health`.
 
 Sustantivos en plural, sin verbos en la ruta, versionado `/api/v1/...` desde el primer día.
 

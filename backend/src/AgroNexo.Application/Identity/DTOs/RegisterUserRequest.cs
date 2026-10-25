@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using AgroNexo.Application.Common.DTOs;
 using AgroNexo.Domain.Common;
 using AgroNexo.Domain.Enums;
@@ -74,5 +74,12 @@ public class RegisterUserRequest
     /// Minimum 4 coordinates (first and last matching for a closed polygon).
     /// </summary>
     public List<CoordinateDto>? CoverageAreaCoordinates { get; set; }
+
+    /// <summary>Cómo define el profesional su zona: radio desde su ciudad (agrónomo), provincias o todo el país.</summary>
+    public CoverageScope CoverageScope { get; set; } = CoverageScope.Radius;
+
+    /// <summary>Provincias que atiende, solo con <see cref="CoverageScope"/> = Provinces.</summary>
+    [MaxLength(24, ErrorMessage = "Se pueden elegir hasta 24 provincias.")]
+    public List<string>? CoveredProvinces { get; set; }
 }
 

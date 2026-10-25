@@ -16,8 +16,11 @@ function validateField(field: FieldDef, values: FormValues): FieldErrors {
   if (field.kind === 'location') {
     if (field.required && !values.country) errors.country = 'Elegí un país.';
     if (field.required && field.levels.includes('province') && !values.province) errors.province = 'Elegí una provincia.';
+    if (field.cityRequired && !values.city?.trim()) errors.city = 'Elegí una ciudad.';
     return errors;
   }
+
+  if (field.visibleWhen && !field.visibleWhen(values)) return errors;
 
   if (field.kind === 'password') {
     // Sin trim: los espacios de una contraseña cuentan.

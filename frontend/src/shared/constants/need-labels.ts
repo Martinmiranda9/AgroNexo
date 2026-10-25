@@ -15,6 +15,23 @@ export const NEED_TOPIC_LABELS = {
 
 export type NeedTopicId = keyof typeof NEED_TOPIC_LABELS;
 
+/** Profesión que atiende cada tema: arma la búsqueda y los servicios que puede ofrecer cada profesional. */
+export const NEED_TOPIC_ROLE: Record<NeedTopicId, 'Agronomist' | 'Accountant' | 'Lawyer' | 'Investor'> = {
+  'extensive-crops': 'Agronomist',
+  'precision-ag': 'Agronomist',
+  pastures: 'Agronomist',
+  'farm-taxes': 'Accountant',
+  'grain-settlement': 'Accountant',
+  'farm-credit': 'Accountant',
+  'farm-leases': 'Lawyer',
+  succession: 'Lawyer',
+  'campaign-financing': 'Investor',
+};
+
+/** Temas (servicios) de una profesión, en el orden del catálogo. */
+export const topicsOfRole = (role: string): NeedTopicId[] =>
+  (Object.keys(NEED_TOPIC_ROLE) as NeedTopicId[]).filter((id) => NEED_TOPIC_ROLE[id] === role);
+
 /** Cultivos que se pueden nombrar en un pedido, por id estable. */
 export const CROP_LABELS = {
   soybean: 'Soja',

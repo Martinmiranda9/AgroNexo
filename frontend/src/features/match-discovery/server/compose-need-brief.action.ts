@@ -10,7 +10,7 @@ import {
   toBriefSummary,
 } from '../lib/need-brief';
 import type { NeedInterpretation } from '../lib/interpret-need';
-import { createRateLimiter } from './rate-limit';
+import { createRateLimiter } from '@/shared/utils/rate-limit';
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 /** La ficha se puede redactar con calma: el productor ya tiene un borrador y la IA solo lo mejora. */

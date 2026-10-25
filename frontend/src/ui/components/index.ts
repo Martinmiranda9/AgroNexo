@@ -92,6 +92,8 @@ export {
   DropdownMenuTrigger,
 } from './DropdownMenu';
 export { ToggleGroup, ToggleGroupItem } from './ToggleGroup';
+export { Tabs, TabsList, TabsTrigger, TabsContent } from './Tabs';
+export { ProfileCover } from './ProfileCover';
 export { Skeleton } from './Skeleton';
 export { default as NeedBriefCard } from './NeedBriefCard';
 export {

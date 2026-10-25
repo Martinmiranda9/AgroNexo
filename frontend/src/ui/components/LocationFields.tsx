@@ -6,25 +6,29 @@ import { City, Country, State } from 'country-state-city';
 import { Field, FieldError, FieldLabel } from '@/ui/components/Field';
 import { Input } from '@/ui/components/Input';
 import { NativeSelect, NativeSelectOption } from '@/ui/components/NativeSelect';
-import type { FormValues, LocationField } from '../config/types';
-import type { FieldErrors } from '../lib/validation';
+/** Valores que lee y escribe: country/countryCode/province/provinceCode/city. */
+type LocationValues = Record<string, string>;
 
 interface LocationFieldsProps {
-  field: LocationField;
-  values: FormValues;
-  errors: FieldErrors;
-  onChange: (patch: FormValues) => void;
+  field: {
+    levels: ('country' | 'province' | 'city')[];
+    /** La ciudad es obligatoria: el label no dice "(opcional)". */
+    cityRequired?: boolean;
+  };
+  values: LocationValues;
+  errors: Partial<Record<'country' | 'province' | 'city', string>>;
+  onChange: (patch: LocationValues) => void;
 }
 
-// Misma curva que el resto de las transiciones del wizard (RegistrationWizard.tsx).
+// Misma curva que el resto de las transiciones del onboarding (RegistrationWizard.tsx).
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 // AgroNexo opera solo en Sudamérica (AR, BO, BR, CL, CO, EC, GY, PY, PE, SR, UY, VE).
 const SOUTH_AMERICA = ['AR', 'BO', 'BR', 'CL', 'CO', 'EC', 'GY', 'PY', 'PE', 'SR', 'UY', 'VE'];
 
 /**
- * Selects en cascada País → Provincia → Ciudad (datos estáticos de country-state-city).
- * `StepFields.tsx` ya carga este componente con `next/dynamic` (code-split + skeleton propio:
+ * Selects en cascada País → Provincia → Ciudad (datos estáticos de country-state-city). Lo usan el onboarding y la
+ * edición del perfil del profesional, siempre con `next/dynamic` (code-split + skeleton propio:
  * el paquete pesa ~8MB de datos), así que acá se consumen los datos de forma directa — ya están
  * disponibles apenas el componente monta. El fade-in es solo para que el reemplazo del skeleton
  * por los campos reales no se sienta como un salto brusco.
@@ -124,12 +128,15 @@ export default function LocationFields({ field, values, errors, onChange }: Loca
       )}
 
       {field.levels.includes('city') && (
-        <Field>
-          <FieldLabel htmlFor={cityId}>Ciudad / Localidad (opcional)</FieldLabel>
+        <Field data-invalid={errors.city ? true : undefined}>
+          <FieldLabel htmlFor={cityId}>
+            {field.cityRequired ? 'Ciudad / Localidad' : 'Ciudad / Localidad (opcional)'}
+          </FieldLabel>
           {cities.length > 0 || !provinceCode ? (
             <NativeSelect
               id={cityId}
               className="w-full"
+              aria-invalid={!!errors.city}
               disabled={!provinceCode}
               value={values.city}
               onChange={(e) => onChange({ city: e.target.value })}
@@ -144,12 +151,14 @@ export default function LocationFields({ field, values, errors, onChange }: Loca
           ) : (
             <Input
               id={cityId}
+              aria-invalid={!!errors.city}
               placeholder="Escribí tu localidad"
               value={values.city}
               maxLength={100}
               onChange={(e) => onChange({ city: e.target.value })}
             />
           )}
+          <FieldError>{errors.city}</FieldError>
         </Field>
       )}
     </motion.div>

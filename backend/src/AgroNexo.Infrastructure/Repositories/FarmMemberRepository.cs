@@ -63,6 +63,16 @@ public class FarmMemberRepository : IFarmMemberRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<int> CountFarmsByProfessionalAsync(Guid professionalId, CancellationToken cancellationToken = default)
+    {
+        // Cuenta la historia completa: participaciones terminadas y campos archivados también suman.
+        return await Members
+            .Where(m => m.ProfessionalId == professionalId)
+            .Select(m => m.FarmId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+    }
+
     public async Task<FarmMember> AddAsync(FarmMember member, CancellationToken cancellationToken = default)
     {
         await _context.FarmMembers.AddAsync(member, cancellationToken);

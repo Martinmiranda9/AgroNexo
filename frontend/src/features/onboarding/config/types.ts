@@ -25,6 +25,8 @@ interface BaseField {
   label: string;
   required?: boolean;
   hint?: string;
+  /** Si está, el campo solo se muestra (y se valida) cuando devuelve true. */
+  visibleWhen?: (values: FormValues) => boolean;
 }
 
 export interface TextField extends BaseField {
@@ -81,6 +83,8 @@ export interface LocationField {
   kind: 'location';
   levels: ('country' | 'province' | 'city')[];
   required?: boolean;
+  /** La ciudad también es obligatoria (profesionales: arma su perfil público). */
+  cityRequired?: boolean;
 }
 
 export type FieldDef = TextField | EmailField | PasswordField | SelectField | ChoiceField | CounterField | LocationField;

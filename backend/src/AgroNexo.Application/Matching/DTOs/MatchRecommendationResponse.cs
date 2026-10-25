@@ -1,4 +1,4 @@
-using AgroNexo.Domain.Enums;
+﻿using AgroNexo.Domain.Enums;
 
 namespace AgroNexo.Application.Matching.DTOs;
 
@@ -9,6 +9,9 @@ public class MatchRecommendationResponse
 {
     public Guid Id { get; set; }
     public Guid ProfessionalId { get; set; }
+
+    /// <summary>Id público del profesional: arma el link a su perfil.</summary>
+    public long ProfessionalPublicId { get; set; }
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string FullName => $"{FirstName} {LastName}".Trim();

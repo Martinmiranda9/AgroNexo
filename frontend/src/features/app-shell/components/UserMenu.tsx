@@ -1,6 +1,8 @@
 'use client';
 
-import { MdKeyboardArrowDown, MdOutlineLogout } from 'react-icons/md';
+import Link from 'next/link';
+import { MdKeyboardArrowDown, MdOutlineLogout, MdOutlinePerson } from 'react-icons/md';
+import { professionalRoute } from '@/shared/constants/routes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/components/Avatar';
 import {
   DropdownMenu,
@@ -14,7 +16,10 @@ import {
 import { ROLE_CAPTION, displayNameOf, initialsOf, signOut } from '../navigation';
 import type { AppUser } from '../types';
 
-/** Perfil del encabezado: avatar, nombre en negrita y rol debajo, con el cierre de sesión en el menú. */
+/**
+ * Perfil del encabezado: avatar, nombre en negrita y rol debajo. El menú lleva al perfil público (solo el profesional
+ * tiene uno) y cierra la sesión.
+ */
 export default function UserMenu({ user }: { user: AppUser }) {
   const name = displayNameOf(user);
   const role = ROLE_CAPTION[user.role];
@@ -52,6 +57,12 @@ export default function UserMenu({ user }: { user: AppUser }) {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {user.role === 'Professional' && user.publicId !== null && (
+          <DropdownMenuItem render={<Link href={professionalRoute(user.publicId)} />}>
+            <MdOutlinePerson size={16} aria-hidden />
+            Mi perfil
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={signOut}>
           <MdOutlineLogout size={16} aria-hidden />
           Cerrar sesión

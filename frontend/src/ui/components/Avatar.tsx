@@ -6,8 +6,8 @@ import { cn } from '@/shared/utils/cn';
 
 /*
  * Cashmere Avatar (registros `cashmere/avatar-base` y `cashmere/avatar-group`): círculo con sombra suave, imagen
- * o iniciales. AgroNexo suma `size`, `AvatarBadge` (punto de estado) e `InitialsAvatar` (iniciales en pine o en
- * tinte), que son los usos de la app.
+ * o iniciales. AgroNexo suma `size`, `shape` (cuadrado redondeado, para la imagen de un perfil), `AvatarBadge`
+ * (punto de estado) e `InitialsAvatar` (iniciales en pine o en tinte), que son los usos de la app.
  */
 
 const AVATAR_SIZES = {
@@ -15,20 +15,33 @@ const AVATAR_SIZES = {
   sm: 'size-8 text-xs',
   default: 'size-10 text-sm',
   lg: 'size-12 text-base',
+  /** Imagen de un perfil, sobre su portada. */
+  xl: 'size-20 text-heading-sm',
 } as const;
+
+/** El cuadrado redondea con el radio de las cards; imagen y fallback lo heredan del root. */
+const AVATAR_SHAPES = {
+  circle: 'rounded-full',
+  square: 'rounded-2xl',
+} as const;
+
+type AvatarShape = keyof typeof AVATAR_SHAPES;
 
 function Avatar({
   className,
   size = 'default',
+  shape = 'circle',
   ...props
-}: AvatarPrimitive.Root.Props & { size?: keyof typeof AVATAR_SIZES }) {
+}: AvatarPrimitive.Root.Props & { size?: keyof typeof AVATAR_SIZES; shape?: AvatarShape }) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-size={size}
+      data-shape={shape}
       className={cn(
-        'group/avatar relative flex shrink-0 rounded-full [box-shadow:var(--shadow-s)] select-none',
+        'group/avatar relative flex shrink-0 [box-shadow:var(--shadow-s)] select-none',
         AVATAR_SIZES[size],
+        AVATAR_SHAPES[shape],
         className
       )}
       {...props}
@@ -40,7 +53,10 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
-      className={cn('aspect-square size-full rounded-full object-cover', className)}
+      className={cn(
+        'aspect-square size-full rounded-full object-cover group-data-[shape=square]/avatar:rounded-2xl',
+        className
+      )}
       {...props}
     />
   );
@@ -51,7 +67,7 @@ function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props)
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        'bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full font-medium',
+        'bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full font-medium group-data-[shape=square]/avatar:rounded-2xl',
         className
       )}
       {...props}
@@ -103,7 +119,7 @@ function AvatarGroup({ className, children, max, total, ...props }: AvatarGroupP
   );
 }
 
-const INITIALS_SIZES = { xs: 'xs', sm: 'sm', md: 'default', lg: 'lg' } as const;
+const INITIALS_SIZES = { xs: 'xs', sm: 'sm', md: 'default', lg: 'lg', xl: 'xl' } as const;
 
 const INITIALS_TONES = {
   /** Relleno pine + texto beige (lo activo / la persona protagonista). */
@@ -119,6 +135,7 @@ export interface InitialsAvatarProps extends React.HTMLAttributes<HTMLSpanElemen
   initials: string;
   size?: keyof typeof INITIALS_SIZES;
   tone?: keyof typeof INITIALS_TONES;
+  shape?: AvatarShape;
 }
 
 /** Avatar de iniciales: el Avatar de Cashmere con solo el fallback, en los tonos de AgroNexo. */
@@ -126,11 +143,12 @@ function InitialsAvatar({
   initials,
   size = 'md',
   tone = 'solid',
+  shape = 'circle',
   className,
   ...props
 }: InitialsAvatarProps) {
   return (
-    <Avatar size={INITIALS_SIZES[size]} className={className} {...props}>
+    <Avatar size={INITIALS_SIZES[size]} shape={shape} className={className} {...props}>
       <AvatarFallback className={cn('font-semibold', INITIALS_TONES[tone])}>
         {initials}
       </AvatarFallback>

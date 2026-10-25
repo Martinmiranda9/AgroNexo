@@ -1,3 +1,5 @@
+import type { CoverageScope } from '@/shared/constants/coverage';
+
 // ─── Registro de usuarios (POST /api/v1/identity/register) ───────────────────
 
 /** Coincide con `UserType` del backend. */
@@ -38,6 +40,9 @@ export interface RegisterUserRequest {
   yearsExperience?: number;
   maxCapacity?: number;
   coverageAreaCoordinates?: Coordinate[];
+  /** Radio desde su ciudad (agrónomo), provincias o todo el país (remotos). */
+  coverageScope?: CoverageScope;
+  coveredProvinces?: string[];
 }
 
 export interface RegisterUserResponse {

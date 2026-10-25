@@ -37,9 +37,13 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   );
 }
 
-/** Ancho del popup. `xl`: grande, para contenido con mapa o tablas; con scroll propio si no entra en la pantalla. */
+/**
+ * Ancho del popup. `md`: una ficha (un perfil); `xl`: grande, para contenido con mapa o tablas. Los dos con scroll
+ * propio si no entran en la pantalla.
+ */
 const DIALOG_SIZE = {
   default: 'sm:max-w-lg',
+  md: 'max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl',
   xl: 'max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-5xl',
 } as const;
 
