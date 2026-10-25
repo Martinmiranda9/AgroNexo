@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Helpers;
+﻿using AgroNexo.Application.Common.Helpers;
 using AgroNexo.Application.Identity.UseCases;
 using AgroNexo.Application.Professionals.DTOs;
 using AgroNexo.Domain.Exceptions;
@@ -54,30 +54,27 @@ public class UpdateProfessionalProfileUseCase : IUpdateProfessionalProfileUseCas
             request.MaxCapacity,
             coveragePolygon,
             request.PhoneNumber,
-            request.LicenseNumber);
+            request.LicenseNumber,
+            // El request no trae el correo: se conserva el que ya tiene en vez de borrarlo.
+            professional.Email);
+
+        if (request.Province != null)
+        {
+            RegisterUserUseCase.EnsurePlace(request.Province, request.City);
+            professional.UpdateLocation(request.Country, request.Province, request.City);
+        }
+
+        if (request.CoverageScope is { } scope)
+        {
+            RegisterUserUseCase.EnsureCoverageScope(request.Role, scope);
+            professional.UpdateCoverageScope(scope, request.CoveredProvinces);
+        }
+
+        professional.UpdatePublicProfile(request.Bio, request.Services, request.Crops);
 
         await _professionalRepository.UpdateAsync(professional, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ProfessionalProfileResponse
-        {
-            Id = professional.Id,
-            TenantId = professional.TenantId,
-            FirebaseUid = professional.FirebaseUid,
-            FirstName = professional.FirstName,
-            LastName = professional.LastName,
-            DocumentNumber = professional.DocumentNumber,
-            PhoneNumber = professional.PhoneNumber,
-            LicenseNumber = professional.LicenseNumber,
-            Role = professional.Role,
-            Specialty = professional.Specialty,
-            YearsExperience = professional.YearsExperience,
-            MaxCapacity = professional.MaxCapacity,
-            IsVerified = professional.IsVerified,
-            IsActive = professional.IsActive,
-            CoverageAreaCoordinates = GeometryHelper.ToCoordinateDtos(professional.CoverageArea),
-            CreatedAt = professional.CreatedAt,
-            UpdatedAt = professional.UpdatedAt
-        };
+        return ProfessionalProfileMapper.ToResponse(professional);
     }
 }

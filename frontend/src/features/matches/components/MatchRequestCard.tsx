@@ -12,10 +12,17 @@ interface MatchRequestCardProps {
   viewer: 'Producer' | 'Professional';
   /** Acción extra bajo el contacto cuando el match está aceptado. */
   activeAction?: ReactNode;
+  /** "Ver perfil" del profesional: solo lo ve el productor, en cualquier estado. */
+  profileAction?: ReactNode;
 }
 
 /** Una solicitud de match con su ficha de necesidad. Solo el profesional puede responder, y solo si sigue pendiente. */
-export default function MatchRequestCard({ match, viewer, activeAction }: MatchRequestCardProps) {
+export default function MatchRequestCard({
+  match,
+  viewer,
+  activeAction,
+  profileAction,
+}: MatchRequestCardProps) {
   const asProfessional = viewer === 'Professional';
   const canRespond = asProfessional && match.status === 'Pending';
   // Con el match activo, cada parte recibe el contacto de la otra; el backend no lo manda en ningún otro caso.
@@ -26,6 +33,7 @@ export default function MatchRequestCard({ match, viewer, activeAction }: MatchR
         : match.professionalContact
       : null;
   const contactName = asProfessional ? match.producerName : match.professionalName;
+  const viewProfile = asProfessional ? null : profileAction;
 
   return (
     <NeedBriefCard
@@ -46,8 +54,11 @@ export default function MatchRequestCard({ match, viewer, activeAction }: MatchR
               email={contact.email}
             />
             {activeAction}
+            {viewProfile}
           </div>
-        ) : undefined
+        ) : (
+          (viewProfile ?? undefined)
+        )
       }
     />
   );

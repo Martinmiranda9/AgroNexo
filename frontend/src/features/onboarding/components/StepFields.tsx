@@ -17,7 +17,7 @@ import EmailField from '@/ui/components/EmailField';
 // country-state-city pesa bastante: se carga solo en los pasos que lo usan.
 // El skeleton reserva 3 filas (el máximo: país + provincia + ciudad) para que al llegar los
 // datos reales no haya salto de layout, solo el fade-in que hace LocationFields al montar.
-const LocationFields = dynamic(() => import('./LocationFields'), {
+const LocationFields = dynamic(() => import('@/ui/components/LocationFields'), {
   ssr: false,
   loading: () => (
     <div className="flex flex-col gap-4" aria-hidden>
@@ -54,6 +54,8 @@ export default function StepFields({ fields, values, errors, onChange }: StepFie
             />
           );
         }
+
+        if (field.visibleWhen && !field.visibleWhen(values)) return null;
 
         const id = `${baseId}-${field.name}`;
         const error = errors[field.name];

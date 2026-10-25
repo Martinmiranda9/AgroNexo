@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.DTOs;
+﻿using AgroNexo.Application.Common.DTOs;
 using AgroNexo.Domain.Enums;
 
 namespace AgroNexo.Application.Professionals.DTOs;
@@ -19,9 +19,18 @@ public class ProfessionalProfileResponse
     public string LastName { get; set; } = string.Empty;
     public string DocumentNumber { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
+    public string? Email { get; set; }
     public string? LicenseNumber { get; set; }
     public ProfessionalRole Role { get; set; }
     public string Specialty { get; set; } = string.Empty;
+    public string? Bio { get; set; }
+    public List<string> Services { get; set; } = new();
+    public List<CropType> Crops { get; set; } = new();
+    public CoverageScope CoverageScope { get; set; }
+    public List<string> CoveredProvinces { get; set; } = new();
+    public string? Country { get; set; }
+    public string? Province { get; set; }
+    public string? City { get; set; }
     public int YearsExperience { get; set; }
     public int MaxCapacity { get; set; }
     public bool IsVerified { get; set; }

@@ -1,4 +1,4 @@
-using AgroNexo.Domain.Entities;
+﻿using AgroNexo.Domain.Entities;
 using NetTopologySuite.Geometries;
 
 namespace AgroNexo.Domain.Interfaces;
@@ -22,6 +22,11 @@ public interface IProfessionalRepository
     /// Los que no existen o están inactivos no aparecen en el diccionario. De solo lectura: no quedan trackeados.
     /// </summary>
     Task<IReadOnlyDictionary<Guid, Professional>> GetByIdsAcrossTenantsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Profesional activo por su id público, sin el filtro de tenant: el perfil público lo ve cualquier usuario logueado.
+    /// De solo lectura: no queda trackeado.
+    /// </summary>
+    Task<Professional?> GetByPublicIdAcrossTenantsAsync(long publicId, CancellationToken cancellationToken = default);
     Task<Professional?> GetByFirebaseUidAsync(string firebaseUid, CancellationToken cancellationToken = default);
     Task<Professional?> GetByTenantIdAsync(Guid tenantId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Professional>> GetAllAsync(int pageNumber = 1, int pageSize = 20, CancellationToken cancellationToken = default);

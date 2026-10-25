@@ -525,11 +525,36 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Bio")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<Geometry>("CoverageArea")
                         .HasColumnType("geometry");
 
+                    b.Property<int>("CoverageScope")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<List<string>>("CoveredProvinces")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int[]>("Crops")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
 
                     b.Property<string>("DocumentNumber")
                         .IsRequired()
@@ -581,6 +606,10 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(20)")
                         .HasDefaultValue("");
 
+                    b.Property<string>("Province")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<long>("PublicId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
@@ -588,6 +617,10 @@ namespace AgroNexo.Infrastructure.Data.Migrations
 
                     b.Property<int>("Role")
                         .HasColumnType("integer");
+
+                    b.Property<List<string>>("Services")
+                        .IsRequired()
+                        .HasColumnType("text[]");
 
                     b.Property<string>("Specialty")
                         .IsRequired()

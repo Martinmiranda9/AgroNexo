@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Helpers;
+﻿using AgroNexo.Application.Common.Helpers;
 using AgroNexo.Application.Professionals.DTOs;
 using AgroNexo.Domain.Entities;
 using AgroNexo.Domain.Interfaces;
@@ -23,7 +23,7 @@ public class GetProfessionalProfileUseCase : IGetProfessionalProfileUseCase
             return null;
 
         var professional = await _professionalRepository.GetByFirebaseUidAsync(firebaseUid, cancellationToken);
-        return professional == null ? null : MapToResponse(professional);
+        return professional == null ? null : ProfessionalProfileMapper.ToResponse(professional);
     }
 
     public async Task<ProfessionalProfileResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -32,31 +32,6 @@ public class GetProfessionalProfileUseCase : IGetProfessionalProfileUseCase
             return null;
 
         var professional = await _professionalRepository.GetByIdAsync(id, cancellationToken);
-        return professional == null ? null : MapToResponse(professional);
-    }
-
-    private static ProfessionalProfileResponse MapToResponse(Professional professional)
-    {
-        return new ProfessionalProfileResponse
-        {
-            Id = professional.Id,
-            PublicId = professional.PublicId,
-            TenantId = professional.TenantId,
-            FirebaseUid = professional.FirebaseUid,
-            FirstName = professional.FirstName,
-            LastName = professional.LastName,
-            DocumentNumber = professional.DocumentNumber,
-            PhoneNumber = professional.PhoneNumber,
-            LicenseNumber = professional.LicenseNumber,
-            Role = professional.Role,
-            Specialty = professional.Specialty,
-            YearsExperience = professional.YearsExperience,
-            MaxCapacity = professional.MaxCapacity,
-            IsVerified = professional.IsVerified,
-            IsActive = professional.IsActive,
-            CoverageAreaCoordinates = GeometryHelper.ToCoordinateDtos(professional.CoverageArea),
-            CreatedAt = professional.CreatedAt,
-            UpdatedAt = professional.UpdatedAt
-        };
+        return professional == null ? null : ProfessionalProfileMapper.ToResponse(professional);
     }
 }

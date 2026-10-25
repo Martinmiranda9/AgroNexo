@@ -1,4 +1,4 @@
-using AgroNexo.Application.Matching.DTOs;
+﻿using AgroNexo.Application.Matching.DTOs;
 using AgroNexo.Domain.Entities;
 using AgroNexo.Domain.Enums;
 using AgroNexo.Domain.Exceptions;
@@ -113,6 +113,7 @@ public class UpdateMatchStatusUseCase : IUpdateMatchStatusUseCase
             ProducerId = match.ProducerId,
             ProducerName = prod != null ? $"{prod.FirstName} {prod.LastName}".Trim() : string.Empty,
             ProfessionalId = match.ProfessionalId,
+            ProfessionalPublicId = prof?.PublicId ?? 0,
             ProfessionalName = prof != null ? $"{prof.FirstName} {prof.LastName}".Trim() : string.Empty,
             Specialty = prof?.Specialty ?? string.Empty,
             Status = match.Status,

@@ -33,7 +33,11 @@ async function fillProfessional(page: Page, specialty: string, license?: string)
   await page.getByRole('button', { name: /Continuar/ }).click();
 
   await page.getByLabel('Provincia / Región').selectOption({ label: 'Córdoba' });
-  await page.getByLabel('Radio de cobertura').selectOption('100');
+  await page.getByLabel('Ciudad / Localidad').selectOption({ index: 1 });
+  // Solo el agrónomo mide su zona en km; los remotos arrancan en "Todo el país".
+  if (await page.getByLabel('Radio de cobertura').count()) {
+    await page.getByLabel('Radio de cobertura').selectOption('100');
+  }
 }
 
 const flows: { kind: string; index: number; fill: (page: Page) => Promise<void> }[] = [

@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Interfaces;
+﻿using AgroNexo.Application.Common.Interfaces;
 using AgroNexo.Application.Common.Models;
 using AgroNexo.Application.Matching.DTOs;
 using AgroNexo.Domain.Entities;
@@ -96,6 +96,7 @@ public class GetMatchesUseCase : IGetMatchesUseCase
             MatchContactResponse? producerContact = null;
             MatchContactResponse? professionalContact = null;
             string professionalName = "Profesional";
+            long professionalPublicId = 0;
             string specialty = string.Empty;
 
             // Con el pedido aceptado, cada parte recibe el contacto de la otra; pendiente o rechazado, ninguna.
@@ -120,6 +121,7 @@ public class GetMatchesUseCase : IGetMatchesUseCase
             if (professionalEntity != null)
             {
                 professionalName = $"{professionalEntity.FirstName} {professionalEntity.LastName}".Trim();
+                professionalPublicId = professionalEntity.PublicId;
                 specialty = professionalEntity.Specialty;
                 if (shareProfessionalContact)
                     professionalContact = new MatchContactResponse
@@ -135,6 +137,7 @@ public class GetMatchesUseCase : IGetMatchesUseCase
                 ProducerId = match.ProducerId,
                 ProducerName = producerName,
                 ProfessionalId = match.ProfessionalId,
+                ProfessionalPublicId = professionalPublicId,
                 ProfessionalName = professionalName,
                 Specialty = specialty,
                 Status = match.Status,

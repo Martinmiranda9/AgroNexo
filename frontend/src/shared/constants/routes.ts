@@ -13,3 +13,6 @@ export const NEW_FARM_ROUTE = `${ROUTES.farms}?nuevo=1`;
 
 /** Tablero de un campo. */
 export const farmRoute = (farmId: string): string => `${ROUTES.farms}/${farmId}`;
+
+/** Perfil público de un profesional. */
+export const professionalRoute = (publicId: number): string => `/professionals/${publicId}`;

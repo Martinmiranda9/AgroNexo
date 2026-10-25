@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -87,7 +87,9 @@ public abstract class IntegrationTestBase : IClassFixture<CustomWebApplicationFa
             YearsExperience = experience,
             MaxCapacity = maxCapacity,
             PhoneNumber = "+5493511234567",
-            LicenseNumber = "MP-12345"
+            LicenseNumber = "MP-12345",
+            Province = "Córdoba",
+            City = "Córdoba"
         };
 
         var response = await client.PostAsJsonAsync("/api/v1/identity/register", request, JsonOptions);

@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Interfaces;
+﻿using AgroNexo.Application.Common.Interfaces;
 using AgroNexo.Application.Matching.DTOs;
 using AgroNexo.Domain.Entities;
 using AgroNexo.Domain.Interfaces;
@@ -45,6 +45,7 @@ public class GetMatchRecommendationsUseCase : IGetMatchRecommendationsUseCase
                 {
                     Id = rec.Id,
                     ProfessionalId = rec.ProfessionalId,
+                    ProfessionalPublicId = professional.PublicId,
                     FirstName = professional.FirstName,
                     LastName = professional.LastName,
                     Role = professional.Role,

@@ -6,6 +6,7 @@ import { AppLayout } from '@/features/app-shell';
 import BackendUnavailable from '@/features/auth/components/BackendUnavailable';
 import AddToFarmButton from '@/features/farms/components/AddToFarmButton';
 import { MatchRequestList, MatchRequestsEmpty, MatchStats } from '@/features/matches';
+import { ViewProfileButton } from '@/features/professional-profile';
 import { SectionHeader } from '@/ui/components/SectionHeader';
 import { ROUTES } from '@/shared/constants/routes';
 
@@ -86,6 +87,15 @@ export default async function MatchesPage() {
                       />
                     )
                   : undefined
+              }
+              renderProfileAction={(match) =>
+                match.professionalPublicId ? (
+                  <ViewProfileButton
+                    publicId={match.professionalPublicId}
+                    name={match.professionalName}
+                    className="self-start"
+                  />
+                ) : null
               }
             />
           ) : (

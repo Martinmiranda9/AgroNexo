@@ -8,6 +8,8 @@ interface MatchRequestListProps {
   viewer: 'Producer' | 'Professional';
   /** Acción extra bajo el contacto de un match aceptado (la página compone, por ejemplo, "Sumar a un campo"). */
   renderActiveAction?: (match: Match) => ReactNode;
+  /** Acción para ver el perfil del profesional, en cualquier estado (la página compone "Ver perfil"). */
+  renderProfileAction?: (match: Match) => ReactNode;
 }
 
 /** Solicitudes de match en una grilla: primero los que esperan respuesta. */
@@ -15,6 +17,7 @@ export default function MatchRequestList({
   matches,
   viewer,
   renderActiveAction,
+  renderProfileAction,
 }: MatchRequestListProps) {
   return (
     <ul className="grid gap-4 lg:grid-cols-2">
@@ -24,6 +27,7 @@ export default function MatchRequestList({
             match={match}
             viewer={viewer}
             activeAction={match.status === 'Active' ? renderActiveAction?.(match) : undefined}
+            profileAction={renderProfileAction?.(match)}
           />
         </li>
       ))}

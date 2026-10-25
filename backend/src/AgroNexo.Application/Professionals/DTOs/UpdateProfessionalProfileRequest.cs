@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using AgroNexo.Application.Common.DTOs;
 using AgroNexo.Domain.Common;
 using AgroNexo.Domain.Enums;
@@ -45,4 +45,30 @@ public class UpdateProfessionalProfileRequest
     /// Optional polygon coordinates representing the updated coverage zone.
     /// </summary>
     public List<CoordinateDto>? CoverageAreaCoordinates { get; set; }
+
+    /// <summary>Cómo define su zona. Null conserva la actual.</summary>
+    public CoverageScope? CoverageScope { get; set; }
+
+    /// <summary>Provincias que atiende, solo con <see cref="CoverageScope"/> = Provinces.</summary>
+    [MaxLength(24, ErrorMessage = "Se pueden elegir hasta 24 provincias.")]
+    public List<string>? CoveredProvinces { get; set; }
+
+    // Lugar desde el que trabaja: si se informa la provincia, se reemplaza el lugar completo (con ciudad); si no, queda el actual.
+    [StringLength(100, ErrorMessage = "El país no puede superar los 100 caracteres.")]
+    public string? Country { get; set; }
+
+    [StringLength(100, ErrorMessage = "La provincia no puede superar los 100 caracteres.")]
+    public string? Province { get; set; }
+
+    [StringLength(100, ErrorMessage = "La ciudad no puede superar los 100 caracteres.")]
+    public string? City { get; set; }
+
+    // Perfil público: null conserva el valor actual; vacío lo borra.
+    [StringLength(500, ErrorMessage = "La presentación no puede superar los 500 caracteres.")]
+    public string? Bio { get; set; }
+
+    [MaxLength(8, ErrorMessage = "Se pueden elegir hasta 8 servicios.")]
+    public List<string>? Services { get; set; }
+
+    public List<CropType>? Crops { get; set; }
 }

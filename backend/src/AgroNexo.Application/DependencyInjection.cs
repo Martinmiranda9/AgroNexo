@@ -1,4 +1,4 @@
-using AgroNexo.Application.Common.Interfaces;
+﻿using AgroNexo.Application.Common.Interfaces;
 using AgroNexo.Application.Common.Validators;
 using AgroNexo.Application.Identity.UseCases;
 using AgroNexo.Application.Farms.Services;
@@ -36,6 +36,7 @@ public static class DependencyInjection
         // Professional Use Cases
         services.AddScoped<IGetProfessionalProfileUseCase, GetProfessionalProfileUseCase>();
         services.AddScoped<IUpdateProfessionalProfileUseCase, UpdateProfessionalProfileUseCase>();
+        services.AddScoped<IGetPublicProfessionalProfileUseCase, GetPublicProfessionalProfileUseCase>();
 
         // Farm Use Cases
         services.AddScoped<ICreateFarmUseCase, CreateFarmUseCase>();

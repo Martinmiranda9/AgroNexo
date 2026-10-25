@@ -8,7 +8,7 @@ import {
   toInterpretation,
 } from '../lib/ai-interpretation';
 import type { NeedInterpretation } from '../lib/interpret-need';
-import { createRateLimiter } from './rate-limit';
+import { createRateLimiter } from '@/shared/utils/rate-limit';
 
 /** Modelo gratuito y liviano de Google AI Studio; se puede cambiar con `GEMINI_MODEL` sin tocar código. */
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';

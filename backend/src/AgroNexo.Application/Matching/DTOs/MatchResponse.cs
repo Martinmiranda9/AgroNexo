@@ -1,4 +1,4 @@
-using AgroNexo.Domain.Enums;
+﻿using AgroNexo.Domain.Enums;
 
 namespace AgroNexo.Application.Matching.DTOs;
 
@@ -11,6 +11,9 @@ public class MatchResponse
     public Guid ProducerId { get; set; }
     public string ProducerName { get; set; } = string.Empty;
     public Guid ProfessionalId { get; set; }
+
+    /// <summary>Id público del profesional: arma el link a su perfil. 0 si el profesional ya no está activo.</summary>
+    public long ProfessionalPublicId { get; set; }
     public string ProfessionalName { get; set; } = string.Empty;
     public string Specialty { get; set; } = string.Empty;
     public MatchStatus Status { get; set; }
