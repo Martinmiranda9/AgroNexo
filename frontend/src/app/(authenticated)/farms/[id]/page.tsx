@@ -1,10 +1,14 @@
 import { notFound, redirect } from 'next/navigation';
 import { getFarmDashboardAction } from '@/core/actions/get-farm-dashboard.action';
 import { fetchCurrentUser, getSessionUser } from '@/core/auth/server';
-import { AppLayout } from '@/features/app-shell';
+import { AppLayout, HeaderActions, type AppUser } from '@/features/app-shell';
 import BackendUnavailable from '@/features/auth/components/BackendUnavailable';
-import FarmDashboardScreen from '@/features/farms/components/dashboard/FarmDashboardScreen';
-import { greetingFor } from '@/features/farms/lib/dashboard-view';
+import {
+  FarmDashboardError,
+  FarmDashboardScreen,
+  greetingFor,
+  todayLongLabel,
+} from '@/features/farms';
 import { ROUTES } from '@/shared/constants/routes';
 
 export const dynamic = 'force-dynamic';
@@ -37,24 +41,35 @@ export default async function FarmPage({ params, searchParams }: FarmPageProps) 
 
   if (result.status === 'unauthorized') redirect(ROUTES.login);
   if (result.status === 'not-found') notFound();
-  if (result.status !== 'ok') return <BackendUnavailable />;
 
+  const user: AppUser = {
+    firstName: current.user.firstName ?? sessionUser.firstName ?? '',
+    lastName: sessionUser.lastName ?? '',
+    role: viewer,
+    publicId: current.user.publicId ?? null,
+    avatarUrl: sessionUser.picture,
+  };
+
+  // La sesión está bien pero el tablero no llegó: el error va dentro del marco, con reintentar.
+  if (result.status !== 'ok') {
+    return (
+      <AppLayout user={user}>
+        <FarmDashboardError />
+      </AppLayout>
+    );
+  }
+
+  // Avisos y ayuda van en la fila del saludo del tablero, no en una barra aparte.
   return (
-    <AppLayout
-      user={{
-        firstName: current.user.firstName ?? sessionUser.firstName ?? '',
-        lastName: sessionUser.lastName ?? '',
-        role: viewer,
-        publicId: current.user.publicId ?? null,
-        avatarUrl: sessionUser.picture,
-      }}
-    >
+    <AppLayout user={user} desktopHeader={false}>
       {/* Tablero a todo el ancho: con muchas cards, centrarlo en 1280 px dejaba los costados vacíos. */}
-      <main className="pt-4 pb-10">
+      <main>
         <FarmDashboardScreen
           dashboard={result.dashboard}
           greeting={greetingFor(new Date())}
-          viewerFirstName={current.user.firstName ?? sessionUser.firstName ?? ''}
+          viewerFirstName={user.firstName}
+          todayLabel={todayLongLabel()}
+          toolbar={<HeaderActions />}
         />
       </main>
     </AppLayout>

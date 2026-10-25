@@ -5,21 +5,33 @@ import { cashmereSurfaceStyle } from './_shared';
 /*
  * Cashmere Card (registro `cashmere/card-base`): panel blanco sobre el lienzo, plano, con anillo hairline y una
  * sombra muy suave (--shadow-s) y radio generoso. Las cards interactivas suben un poco en hover.
- * AgroNexo suma `CardAction` (acción o badge arriba a la derecha del encabezado), que el registro no trae.
+ * AgroNexo suma `CardAction` (acción o badge arriba a la derecha del encabezado), que el registro no trae, y
+ * `tone="brand"`: la card destacada de una pantalla, en pine sólido con texto sage-50 y una textura de rayas verde
+ * campo que se desvanece hacia la izquierda (la card "en riesgo" de la referencia Careflow, con la paleta v4).
  */
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   interactive?: boolean;
+  tone?: 'default' | 'brand';
 }
 
+const BRAND_TONE = [
+  'relative overflow-hidden bg-pine text-sage-50 *:relative',
+  "before:pointer-events-none before:absolute before:inset-y-0 before:right-0 before:w-[42%] before:content-['']",
+  'before:bg-[repeating-linear-gradient(90deg,color-mix(in_oklab,var(--color-field-400)_28%,transparent)_0_2px,transparent_2px_10px)]',
+  'before:[mask-image:linear-gradient(90deg,transparent,black_70%)]',
+].join(' ');
+
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, interactive, style, ...props }, ref) => (
+  ({ className, interactive, tone = 'default', style, ...props }, ref) => (
     <div
       ref={ref}
       data-slot="card"
+      data-tone={tone}
       style={{ ...cashmereSurfaceStyle, ...style }}
       className={cn(
         'bg-card text-card-foreground rounded-2xl',
+        tone === 'brand' && BRAND_TONE,
         '[box-shadow:var(--shadow-s)]',
         'transition-[box-shadow,transform] duration-200',
         interactive && 'cursor-pointer hover:-translate-y-0.5 hover:[box-shadow:var(--shadow-l)]',

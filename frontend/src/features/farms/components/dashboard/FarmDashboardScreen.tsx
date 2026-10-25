@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { MdAdd, MdOutlinePersonAddAlt } from 'react-icons/md';
 import { updateFarmActivityStatusAction } from '@/core/actions/update-farm-activity-status.action';
@@ -16,17 +16,19 @@ import { toast } from '@/ui/components/Toaster';
 import { ACTIVITY_STATUS_LABEL } from '../../lib/dashboard-view';
 import InviteMembersDrawer from '../InviteMembersDrawer';
 import ActivityTable from './ActivityTable';
-import CampaignProgressCard from './CampaignProgressCard';
-import DashboardGreeting from './DashboardGreeting';
+import CampaignHeroCard from './CampaignHeroCard';
+import CropSurfaceCard from './CropSurfaceCard';
+import DashboardHeader from './DashboardHeader';
+import FarmDetailCard from './FarmDetailCard';
+import FarmStatsCard from './FarmStatsCard';
 import { failureCopy } from './FormDrawer';
-import KpiTilesCard from './KpiTilesCard';
-import LaborChartCard from './LaborChartCard';
+import LaborProgressCard from './LaborProgressCard';
 import LotDetailsDialog from './LotDetailsDialog';
 import LotDrawer, { type LotDrawerMode } from './LotDrawer';
 import NewActivityDrawer from './NewActivityDrawer';
+import LotsTable from './LotsTable';
 import NewCampaignDrawer from './NewCampaignDrawer';
-import SurfaceCard from './SurfaceCard';
-import TeamCard from './TeamCard';
+import TeamList from './TeamList';
 
 type Panel = 'activity' | 'campaign' | 'invite' | null;
 
@@ -38,18 +40,24 @@ interface FarmDashboardScreenProps {
   greeting: string;
   /** Nombre de quien mira el tablero, para el saludo. */
   viewerFirstName: string;
+  /** Hoy, "23 de octubre 2026". */
+  todayLabel: string;
+  /** Avisos y ayuda del marco (los pasa la página): van en la fila del saludo. */
+  toolbar?: ReactNode;
 }
 
 /**
- * Tablero compartido del campo, con la estructura del tablero de referencia: el saludo arriba y una grilla de tres
- * columnas. Primera fila: superficie y lotes, las cuatro casillas de la campaña y el avance de labores. Segunda fila:
- * campaña y equipo apilados a la izquierda y la actividad reciente en las otras dos columnas. Lo ve igual todo el
- * equipo; el productor además arma campañas, lotes e invitaciones.
+ * Tablero compartido del campo, con la disposición de la referencia Careflow y pensado para entrar sin scroll en
+ * escritorio: el saludo con la fecha y el botón principal; la campaña en pine junto a las cuatro cifras del campo; y
+ * abajo la card con pestañas (actividad, lotes y equipo) al lado de la superficie por cultivo y el avance de labores.
+ * Lo ve igual todo el equipo; el productor además arma campañas, lotes e invitaciones.
  */
 export default function FarmDashboardScreen({
   dashboard,
   greeting,
   viewerFirstName,
+  todayLabel,
+  toolbar,
 }: FarmDashboardScreenProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -102,80 +110,89 @@ export default function FarmDashboardScreen({
     if (firstFailure) toast.error(failureCopy(firstFailure));
   };
 
+  const onAddCrop =
+    canManage && campaign ? (lot: Lot) => setLotMode({ kind: 'crop', lot }) : undefined;
+
   return (
-    <div className="flex flex-col gap-6">
-      <DashboardGreeting
+    <div className="flex flex-col gap-4 pt-5 pb-6 lg:pt-4 lg:pb-0">
+      <DashboardHeader
         greeting={greeting}
         firstName={viewerFirstName}
         workspace={workspace}
         archived={archived}
-        onInvite={canManage ? () => setPanel('invite') : undefined}
+        todayLabel={todayLabel}
+        toolbar={toolbar}
+        onNewActivity={archived ? undefined : () => setPanel('activity')}
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <SurfaceCard
+      <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
+        <CampaignHeroCard
           dashboard={dashboard}
           canManage={canManage}
-          canAddLots={dashboard.canEditLots}
-          archived={archived}
-          producerContact={workspace.producerContact}
           onSelectCampaign={selectCampaign}
-          onNewActivity={() => setPanel('activity')}
-          onInvite={() => setPanel('invite')}
           onNewCampaign={() => setPanel('campaign')}
-          onNewLot={() => setLotMode({ kind: 'new' })}
-          onAddCrop={canManage && campaign ? (lot) => setLotMode({ kind: 'crop', lot }) : undefined}
-          onViewLot={setViewedLot}
         />
-        <KpiTilesCard dashboard={dashboard} />
-        <div className="min-w-0 md:col-span-2 xl:col-span-1">
-          <LaborChartCard laborProgress={dashboard.laborProgress} />
-        </div>
+        <FarmStatsCard dashboard={dashboard} />
+      </div>
 
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <FarmDetailCard
+          activityCount={dashboard.recentActivities.length}
+          lotCount={dashboard.lots.length}
+          peopleCount={workspace.members.length + 1}
+          activity={
+            <ActivityTable
+              activities={dashboard.recentActivities}
+              pendingId={pendingActivity}
+              onChangeStatus={changeStatus}
+              onChangeStatusMany={changeStatusMany}
+              emptyAction={
+                !archived && (
+                  <Button type="button" variant="outline" onClick={() => setPanel('activity')}>
+                    <MdAdd data-icon="inline-start" size={18} aria-hidden />
+                    Registrar la primera
+                  </Button>
+                )
+              }
+            />
+          }
+          lots={
+            <LotsTable
+              lots={dashboard.lots}
+              campaignId={dashboard.selectedCampaignId}
+              campaignName={campaign?.name ?? null}
+              lotHectares={dashboard.kpis.lotHectares}
+              onNewLot={dashboard.canEditLots ? () => setLotMode({ kind: 'new' }) : undefined}
+              onAddCrop={onAddCrop}
+              onViewLot={setViewedLot}
+            />
+          }
+          team={
+            <TeamList
+              producerName={workspace.producerName}
+              members={workspace.members}
+              producerContact={workspace.producerContact}
+              action={
+                canManage && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setPanel('invite')}
+                  >
+                    <MdOutlinePersonAddAlt data-icon="inline-start" aria-hidden />
+                    Invitar
+                  </Button>
+                )
+              }
+            />
+          }
+        />
         <div className="flex min-w-0 flex-col gap-4">
-          <CampaignProgressCard
-            timeline={dashboard.timeline}
-            emptyAction={
-              canManage && (
-                <Button type="button" variant="outline" onClick={() => setPanel('campaign')}>
-                  <MdAdd data-icon="inline-start" size={18} aria-hidden />
-                  Crear campaña
-                </Button>
-              )
-            }
-          />
-          <TeamCard
-            producerName={workspace.producerName}
-            members={workspace.members}
-            action={
-              canManage && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setPanel('invite')}
-                >
-                  <MdOutlinePersonAddAlt data-icon="inline-start" aria-hidden />
-                  Invitar
-                </Button>
-              )
-            }
-          />
-        </div>
-        <div className="min-w-0 xl:col-span-2">
-          <ActivityTable
-            activities={dashboard.recentActivities}
-            pendingId={pendingActivity}
-            onChangeStatus={changeStatus}
-            onChangeStatusMany={changeStatusMany}
-            emptyAction={
-              !archived && (
-                <Button type="button" variant="outline" onClick={() => setPanel('activity')}>
-                  <MdAdd data-icon="inline-start" size={18} aria-hidden />
-                  Registrar la primera
-                </Button>
-              )
-            }
+          <CropSurfaceCard dashboard={dashboard} onAddCrop={onAddCrop} />
+          <LaborProgressCard
+            laborProgress={dashboard.laborProgress}
+            plannedLabel={dashboard.cropSurfaces.length > 0 ? 'con cultivo' : 'en lotes'}
           />
         </div>
       </div>

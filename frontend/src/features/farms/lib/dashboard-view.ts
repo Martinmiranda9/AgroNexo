@@ -84,6 +84,18 @@ export const formatDay = (iso: IsoDate): string =>
 export const formatFullDate = (iso: IsoDate): string =>
   `${formatDay(iso)} ${parseIsoDate(iso).getFullYear()}`;
 
+const MONTH_NAME = new Intl.DateTimeFormat('es-AR', { month: 'long' });
+
+/** "23 de octubre 2026": la fecha de hoy junto al saludo del tablero. */
+export const formatLongDate = (date: Date): string =>
+  `${date.getDate()} de ${MONTH_NAME.format(date)} ${date.getFullYear()}`;
+
+/** "marzo de 2026": desde cuándo está el campo en AgroNexo. */
+export const formatMonthYear = (isoDateTime: string): string => {
+  const date = new Date(isoDateTime);
+  return `${MONTH_NAME.format(date)} de ${date.getFullYear()}`;
+};
+
 const PERCENT = new Intl.NumberFormat('es-AR', { style: 'percent', maximumFractionDigits: 0 });
 
 /** 0,66 → "66 %". */
@@ -113,6 +125,9 @@ export function todayIso(): IsoDate {
   const now = new Date(Date.now() - 3 * 3_600_000);
   return now.toISOString().slice(0, 10);
 }
+
+/** Hoy en Argentina como "23 de octubre 2026" (el servidor puede estar en otra zona horaria). */
+export const todayLongLabel = (): string => formatLongDate(parseIsoDate(todayIso()));
 
 /**
  * Campaña sugerida para hoy: arranca el 1 de julio (fina y gruesa en el mismo ciclo) y termina el 30 de junio

@@ -2,30 +2,14 @@
 
 import { memo, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import {
-  MdOutlineInfo,
-  MdOutlineMenu,
-  MdOutlineNotifications,
-  MdOutlineNotificationsNone,
-} from 'react-icons/md';
+import { MdOutlineMenu } from 'react-icons/md';
 import { cn } from '@/shared/utils/cn';
 import BrandLogo from '@/ui/components/BrandLogo';
 import { Drawer, DrawerContent, DrawerTitle } from '@/ui/components/Drawer';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/ui/components/Empty';
 import { IconButton } from '@/ui/components/IconButton';
-import { PopoverHeader, PopoverTitle } from '@/ui/components/Popover';
 import type { AppUser } from '../types';
 import AppSidebar from './AppSidebar';
-import HeaderPopoverButton from './HeaderPopoverButton';
-import PageBreadcrumb from './PageBreadcrumb';
-import ScreenGuideContent from './ScreenGuideContent';
-import UserMenu from './UserMenu';
+import HeaderActions from './HeaderActions';
 
 interface AppHeaderProps {
   user: AppUser;
@@ -33,13 +17,24 @@ interface AppHeaderProps {
   pendingCount?: number;
   /** Sin fondo propio, para que se vea el brillo de una pantalla de entrada que no scrollea (Buscar). */
   transparent?: boolean;
+  /**
+   * En escritorio, la fila con avisos y ayuda. Las pantallas que los ponen en su propio encabezado (el tablero del
+   * campo) la apagan; en celular la barra siempre está.
+   */
+  desktop?: boolean;
 }
 
 /**
- * Barra de arriba del contenido: a la izquierda dónde está el usuario y a la derecha avisos, ayuda y el perfil. El logo y la búsqueda viven en el sidebar;
- * en celular y tablet, donde el sidebar no se ve, la barra suma el botón de menú (abre el sidebar en un panel) y el logo.
+ * Barra de arriba. En celular y tablet es blanca, con el menú (abre el sidebar en un panel), el logo, avisos y ayuda.
+ * En escritorio no hay barra: el perfil vive al pie del sidebar y avisos y ayuda quedan arriba a la derecha del
+ * contenido, sin fondo.
  */
-function AppHeader({ user, pendingCount = 0, transparent = false }: AppHeaderProps) {
+function AppHeader({
+  user,
+  pendingCount = 0,
+  transparent = false,
+  desktop = true,
+}: AppHeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -47,52 +42,33 @@ function AppHeader({ user, pendingCount = 0, transparent = false }: AppHeaderPro
   useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-30',
-        transparent ? 'bg-transparent' : 'bg-canvas/85 backdrop-blur-xl'
-      )}
-    >
-      <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6">
-        <div className="flex items-center gap-3 lg:hidden">
-          <IconButton
-            variant="surface"
-            size="lg"
-            shape="round"
-            aria-label="Abrir menú"
-            onClick={() => setMenuOpen(true)}
-          >
-            <MdOutlineMenu aria-hidden />
-          </IconButton>
-          <BrandLogo compactOnMobile />
-        </div>
-        <div className="hidden min-w-0 lg:block">
-          <PageBreadcrumb user={user} />
-        </div>
-
-        <div className="ml-auto flex items-center gap-2">
-          <HeaderPopoverButton label="Avisos" icon={<MdOutlineNotifications aria-hidden />}>
-            <PopoverHeader>
-              <PopoverTitle>Avisos</PopoverTitle>
-            </PopoverHeader>
-            <Empty className="p-4">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <MdOutlineNotificationsNone aria-hidden />
-                </EmptyMedia>
-                <EmptyTitle>Sin novedades</EmptyTitle>
-                <EmptyDescription>
-                  Acá vas a ver los avisos de tus campos y solicitudes.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </HeaderPopoverButton>
-          <HeaderPopoverButton label="Ayuda" icon={<MdOutlineInfo aria-hidden />}>
-            <ScreenGuideContent pathname={pathname} />
-          </HeaderPopoverButton>
-          <UserMenu user={user} />
+    <header className={cn('z-30 max-lg:sticky max-lg:top-0', !desktop && 'lg:hidden')}>
+      <div
+        className={cn(
+          'flex h-15 items-center gap-1 px-2 lg:hidden',
+          transparent ? 'bg-transparent' : 'bg-card border-border border-b'
+        )}
+      >
+        <IconButton
+          variant="ghost"
+          size="lg"
+          shape="round"
+          aria-label="Abrir menú"
+          onClick={() => setMenuOpen(true)}
+        >
+          <MdOutlineMenu aria-hidden />
+        </IconButton>
+        <BrandLogo />
+        <div className="ml-auto flex items-center gap-1">
+          <HeaderActions variant="ghost" />
         </div>
       </div>
+
+      {desktop && (
+        <div className="hidden h-16 items-center justify-end gap-2 px-6 lg:flex">
+          <HeaderActions />
+        </div>
+      )}
 
       <Drawer open={menuOpen} onOpenChange={setMenuOpen} swipeDirection="left">
         <DrawerContent className="p-0">

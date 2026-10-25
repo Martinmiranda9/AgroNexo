@@ -1,16 +1,22 @@
 // Cashmere Table (registro `cashmere/table`). Sin el contenedor-card del registro: en AgroNexo la tabla vive dentro
 // de un Card. Encabezados en sentence case (regla de Cashmere), sin las mayúsculas espaciadas del registro.
+// AgroNexo suma `density="compact"` (celdas más bajas y angostas) para tablas dentro de un tablero sin scroll.
 'use client';
 
 import * as React from 'react';
 import { cn } from '@/shared/utils/cn';
 
-function Table({ className, ...props }: React.ComponentProps<'table'>) {
+function Table({
+  className,
+  density = 'default',
+  ...props
+}: React.ComponentProps<'table'> & { density?: 'default' | 'compact' }) {
   return (
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
-        className={cn('w-full caption-bottom text-sm', className)}
+        data-density={density}
+        className={cn('group/table w-full caption-bottom text-sm', className)}
         {...props}
       />
     </div>
@@ -68,7 +74,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'text-muted-foreground h-10 px-3 text-left align-middle text-xs font-semibold whitespace-nowrap [&:has([role=checkbox])]:pr-0',
+        'text-muted-foreground h-10 px-3 text-left align-middle text-xs font-semibold whitespace-nowrap group-data-[density=compact]/table:px-2.5 [&:has([role=checkbox])]:pr-0',
         className
       )}
       {...props}
@@ -80,7 +86,10 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
   return (
     <td
       data-slot="table-cell"
-      className={cn('p-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0', className)}
+      className={cn(
+        'p-3 align-middle whitespace-nowrap group-data-[density=compact]/table:px-2.5 group-data-[density=compact]/table:py-1.5 [&:has([role=checkbox])]:pr-0',
+        className
+      )}
       {...props}
     />
   );

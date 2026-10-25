@@ -11,7 +11,8 @@ import { cashmereGrainStyle } from './_shared';
  * - la variación positiva usa el verde de estado (`success`) en vez de un oklch suelto;
  * - `tone`: `card` (la original), `tile` (casilla gris dentro de otra card, como las del tablero de referencia) y
  *   `brand` (la casilla destacada: el dato clave, en pine sólido con texto sage-50; el verde campo queda solo para
- *   el botón principal). En `tile` y `brand` el ícono va en un círculo.
+ *   el botón principal). En `tile` y `brand` el ícono va en un círculo;
+ * - `density="compact"`: menos aire entre rótulo, cifra y bajada, para grillas de casillas en un tablero sin scroll.
  */
 type StatCardTone = 'card' | 'tile' | 'brand';
 
@@ -48,6 +49,7 @@ export interface StatCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   };
   description?: React.ReactNode;
   tone?: StatCardTone;
+  density?: 'default' | 'compact';
 }
 
 const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
@@ -62,6 +64,7 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
       change,
       description,
       tone = 'card',
+      density = 'default',
       style,
       ...props
     },
@@ -84,6 +87,7 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
         ref={ref}
         data-slot="stat-card"
         data-tone={tone}
+        data-density={density}
         style={{ ...cashmereGrainStyle, ...style }}
         className={cn(
           'rounded-xl p-5',
@@ -93,13 +97,19 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
         )}
         {...props}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div
+          className={cn(
+            'flex justify-between gap-4',
+            density === 'compact' ? 'items-center' : 'items-start'
+          )}
+        >
           <div className={cn('text-sm font-medium', toneClasses.label)}>{label}</div>
           {action}
           {icon && !action && (
             <div
               className={cn(
-                'flex size-8 shrink-0 items-center justify-center [&_svg]:size-4',
+                'flex shrink-0 items-center justify-center [&_svg]:size-4',
+                density === 'compact' ? 'size-7' : 'size-8',
                 toneClasses.icon
               )}
             >
@@ -107,12 +117,19 @@ const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(
             </div>
           )}
         </div>
-        <div className="mt-3 flex items-baseline gap-1.5">
+        <div
+          className={cn('flex items-baseline gap-1.5', density === 'compact' ? 'mt-1.5' : 'mt-3')}
+        >
           <span className="text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
           {unit && <span className={cn('text-base font-medium', toneClasses.muted)}>{unit}</span>}
         </div>
         {(change || description) && (
-          <div className="mt-2 flex min-w-0 items-center gap-2 text-xs">
+          <div
+            className={cn(
+              'flex min-w-0 items-center gap-2 text-xs',
+              density === 'compact' ? 'mt-1' : 'mt-2'
+            )}
+          >
             {change && (
               <span className={cn('inline-flex items-center gap-0.5 font-medium', changeColor)}>
                 <ChangeIcon className="size-3" aria-hidden />
