@@ -80,7 +80,7 @@ Sustantivos en plural, sin verbos en la ruta, versionado `/api/v1/...` desde el 
 ## 10. Estilo de código
 `PascalCase` para clases/métodos/propiedades, `camelCase` para variables y parámetros, `_camelCase` para campos privados. Un archivo por clase o componente, sin "god objects". DI por constructor, nunca `new` de servicios o repositorios. Async/await de punta a punta, nada de `.Result` ni `.Wait()`. Comentarios solo donde el código no se explica solo.
 
-**Git:** commits convencionales en español (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`), un commit por bloque de trabajo, sin `git add -A`. Los tests se suben; informes y scripts de desarrollo locales, no.
+**Git:** commits convencionales en español (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`), un commit por bloque de trabajo, sin `git add -A`. Los tests nuevos, los informes y los scripts de desarrollo quedan locales, sin commitear; solo se suben los ajustes a tests ya versionados (ver §11).
 
 ## 11. Testing
 ```
@@ -90,7 +90,7 @@ backend/tests/
 ```
 Cubrir siempre: reglas de negocio del match, acceso a campos compartidos, aislamiento multi-tenant y los casos 401/403/404/409. No hace falta 100 % de cobertura.
 
-**E2E en todo pedido:** cada cambio suma tests nuevos. Frontend: Playwright en `frontend/tests/e2e/<feature>.spec.ts`. Cambio solo de backend: test de integración nuevo que recorra el flujo por HTTP. Los tests existentes no se modifican salvo pedido explícito. Detalle en [`CLAUDE.md`](../CLAUDE.md).
+**E2E en todo pedido:** cada cambio suma tests nuevos. Frontend: Playwright en `frontend/tests/e2e/<feature>.spec.ts`. Cambio solo de backend: test de integración nuevo que recorra el flujo por HTTP. Los tests nuevos se escriben, se corren y quedan locales: no se commitean. Los tests ya versionados no se modifican salvo pedido explícito; si un cambio rompe uno, se ajusta y ese ajuste sí se sube junto con el cambio, para que el CI (`npm test`, `dotnet test`) quede verde. Detalle en [`CLAUDE.md`](../CLAUDE.md).
 
 ## 12. Logging y configuración
 - Logger nativo de .NET con niveles claros: `Information` para eventos de negocio (match creado, miembro agregado), `Warning` para accesos denegados, `Error` para excepciones no controladas. Nunca loguear tokens, contraseñas ni datos personales.
