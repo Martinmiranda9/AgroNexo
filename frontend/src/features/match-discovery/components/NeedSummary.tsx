@@ -1,22 +1,13 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { MdClose, MdOutlineEdit, MdOutlinePlace, MdOutlineSchedule } from 'react-icons/md';
-import type { SearchableRole } from '@/core/models/identity.model';
+import { MdOutlineEdit, MdOutlineLocationOn } from 'react-icons/md';
 import type { SearchLocation } from '@/core/models/match.model';
+import { cropLabel } from '@/shared/constants/need-labels';
 import { cn } from '@/shared/utils/cn';
-import { Badge } from '@/ui/components/Badge';
 import { Button } from '@/ui/components/Button';
-import { ToggleGroup, ToggleGroupItem } from '@/ui/components/ToggleGroup';
-import { NEED_TOPICS, ROLE_FILTER_LABEL, SEARCHABLE_ROLES } from '../config/catalog';
+import { NEED_TOPICS, ROLE_LABEL } from '../config/catalog';
 import type { NeedInterpretation } from '../lib/interpret-need';
-
-const ALL = 'all';
-
-/** Chips de lo interpretado: más grandes que el tag estándar para que se lean junto al titular. */
-const CHIP = 'text-body-sm h-8 px-2.5 has-data-[icon=inline-start]:pl-2 [&>svg]:size-3.5!';
-
-type Detail = 'activity' | 'hectares' | 'urgency';
 
 interface NeedSummaryProps {
   need: NeedInterpretation;
@@ -27,125 +18,67 @@ interface NeedSummaryProps {
   /** Lugar que nombró y no se pudo ubicar: se buscó cerca de su campo. */
   unresolvedPlace: string | null;
   onEdit: () => void;
-  onRoleChange: (role: SearchableRole | null) => void;
-  onRemoveTopic: (topicId: string) => void;
-  onClearDetail: (field: Detail) => void;
 }
 
-/** Chip con ✕ para quitar lo que se entendió mal. El ✕ mide 28 px pero su área táctil llega a 44 px. */
-function RemovableChip({
-  label,
-  onRemove,
-  icon,
-  mono = false,
-}: {
-  label: string;
-  onRemove: () => void;
-  icon?: ReactNode;
-  mono?: boolean;
-}) {
+function Chip({ children, mono = false }: { children: ReactNode; mono?: boolean }) {
   return (
-    <Badge variant="secondary" className={cn(CHIP, 'gap-1 pr-1')}>
-      {icon}
-      <span className={cn(mono && 'font-mono')}>{label}</span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-xs"
-        className="relative rounded-full after:absolute after:-inset-2 after:content-['']"
-        aria-label={`Quitar ${label}`}
-        onClick={onRemove}
-      >
-        <MdClose size={12} aria-hidden />
-      </Button>
-    </Badge>
+    <li
+      className={cn(
+        'bg-sage-100 text-foreground inline-flex h-8 items-center gap-1 rounded-full px-3 text-sm [&>svg]:size-4',
+        mono && 'font-mono'
+      )}
+    >
+      {children}
+    </li>
   );
 }
 
-/** Lo que se entendió del pedido, para que el productor lo corrija sin volver a escribir. */
+/** Lo que buscó y lo que se entendió, en chips; para corregirlo, "Editar búsqueda". */
 export default function NeedSummary({
   need,
   location,
   fromPrompt,
   unresolvedPlace,
   onEdit,
-  onRoleChange,
-  onRemoveTopic,
-  onClearDetail,
 }: NeedSummaryProps) {
   const topics = NEED_TOPICS.filter((topic) => need.topics.includes(topic.id));
+  const crops = need.crops.map(cropLabel).filter((label): label is string => label !== null);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-[72ch] min-w-0">
-          <p className="text-body-sm text-muted-foreground font-semibold">Buscaste</p>
-          <p className="text-body-lg tracking-heading text-foreground mt-1 line-clamp-2 font-medium">
+          <p className="text-muted-foreground text-sm font-semibold">Buscaste</p>
+          <p className="text-foreground mt-1 line-clamp-2 text-lg font-medium tracking-[-0.01em]">
             “{need.text}”
           </p>
         </div>
-        <Button type="button" variant="outline" onClick={onEdit}>
-          <MdOutlineEdit data-icon="inline-start" size={16} aria-hidden />
+        <Button type="button" variant="outline" className="h-10 px-4 text-sm" onClick={onEdit}>
+          <MdOutlineEdit data-icon="inline-start" size={18} aria-hidden />
           Editar búsqueda
         </Button>
       </div>
 
-      {/* La profesión va primero: es lo que más cambia los resultados. */}
-      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <ToggleGroup
-          aria-label="Profesión"
-          variant="segmented"
-          spacing={2}
-          value={[need.role ?? ALL]}
-          onValueChange={(next) => {
-            // Volver a tocar la profesión activa la desmarcaría: se ignora, siempre hay una elegida.
-            const value = next[0];
-            if (value) onRoleChange(value === ALL ? null : (value as SearchableRole));
-          }}
-          className="w-max"
-        >
-          <ToggleGroupItem value={ALL}>Todos</ToggleGroupItem>
-          {SEARCHABLE_ROLES.map((role) => (
-            <ToggleGroupItem key={role} value={role}>
-              {ROLE_FILTER_LABEL[role]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-body-sm text-muted-foreground mr-1 font-semibold">Entendimos</span>
-
-        <Badge variant="secondary" className={CHIP}>
-          <MdOutlinePlace data-icon="inline-start" size={14} aria-hidden />
-          {location.label} · {fromPrompt ? 'zona buscada' : 'tu campo'}
-        </Badge>
-
-        {topics.map((topic) => (
-          <RemovableChip
-            key={topic.id}
-            label={topic.label}
-            onRemove={() => onRemoveTopic(topic.id)}
-          />
-        ))}
-
-        {need.activity && (
-          <RemovableChip label={need.activity} onRemove={() => onClearDetail('activity')} />
-        )}
-        {need.hectares !== null && (
-          <RemovableChip
-            label={`${need.hectares.toLocaleString('es-AR')} ha`}
-            mono
-            onRemove={() => onClearDetail('hectares')}
-          />
-        )}
-        {need.urgency && (
-          <RemovableChip
-            label={need.urgency}
-            icon={<MdOutlineSchedule data-icon="inline-start" size={14} aria-hidden />}
-            onRemove={() => onClearDetail('urgency')}
-          />
-        )}
+        <span id="need-understood" className="text-muted-foreground mr-1 text-sm font-semibold">
+          Entendimos
+        </span>
+        <ul aria-labelledby="need-understood" className="m-0 flex list-none flex-wrap gap-2 p-0">
+          <Chip>
+            <MdOutlineLocationOn aria-hidden />
+            {location.label} · {fromPrompt ? 'zona buscada' : 'tu campo'}
+          </Chip>
+          {need.role && <Chip>{ROLE_LABEL[need.role]}</Chip>}
+          {topics.map((topic) => (
+            <Chip key={topic.id}>{topic.label}</Chip>
+          ))}
+          {crops.map((crop) => (
+            <Chip key={crop}>{crop}</Chip>
+          ))}
+          {need.activity && <Chip>{need.activity}</Chip>}
+          {need.hectares !== null && <Chip mono>{need.hectares.toLocaleString('es-AR')} ha</Chip>}
+          {need.urgency && <Chip>{need.urgency}</Chip>}
+        </ul>
       </div>
 
       {unresolvedPlace && (

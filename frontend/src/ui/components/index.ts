@@ -172,3 +172,9 @@ export {
 export { SelectionBar } from './SelectionBar';
 export { StatStrip, StatStripItem } from './StatStrip';
 export { SectionHeader } from './SectionHeader';
+export { Steps } from './Steps';
+export type { Step, StepsProps } from './Steps';
+export { ApprovalCard } from './ApprovalCard';
+export type { ApprovalQuestion } from './ApprovalCard';
+export { RecommendationCard } from './RecommendationCard';
+export type { RecommendationOption } from './RecommendationCard';

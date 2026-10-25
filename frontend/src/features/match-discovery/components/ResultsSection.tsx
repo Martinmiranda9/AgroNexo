@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { MdErrorOutline, MdOutlineInfo, MdSearch } from 'react-icons/md';
 import { ROUTES } from '@/shared/constants/routes';
 import { Alert, AlertDescription, AlertTitle } from '@/ui/components/Alert';
@@ -11,15 +12,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/ui/components/Empty';
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/ui/components/Popover';
 import type { SearchError } from '../hooks/useMatchDiscovery';
 import type { ResultView } from '../lib/build-results';
-import ProfessionalDetail, { detailTitleId } from './ProfessionalDetail';
+import BestMatch from './BestMatch';
 import ResultItem from './ResultItem';
 import ResultsSkeleton from './ResultsSkeleton';
-
-/** `id` de la ficha de escritorio: las filas la controlan (`aria-controls`). */
-const DETAIL_ID = 'professional-detail';
 
 interface ResultsSectionProps {
   results: ResultView[];
@@ -38,6 +35,8 @@ interface ResultsSectionProps {
   onEdit: () => void;
   onRetry: () => void;
   onShowAllRoles: () => void;
+  /** "Ver perfil" de un profesional (lo compone la página). */
+  renderProfileAction?: (result: ResultView) => ReactNode;
 }
 
 const ERROR_COPY: Record<SearchError, { title: string; description: string }> = {
@@ -55,7 +54,10 @@ const ERROR_COPY: Record<SearchError, { title: string; description: string }> = 
   },
 };
 
-/** Lista de profesionales a la izquierda y ficha del seleccionado a la derecha (en celular, la ficha se abre aparte). */
+/**
+ * La mejor opción arriba y el resto en cards, cada una con "Solicitar" a mano. La ficha completa de un profesional
+ * se abre en un panel aparte (lo maneja la pantalla).
+ */
 export default function ResultsSection({
   results,
   selected,
@@ -70,7 +72,14 @@ export default function ResultsSection({
   onEdit,
   onRetry,
   onShowAllRoles,
+  renderProfileAction,
 }: ResultsSectionProps) {
+  // El destacado es el primero hasta que el productor elija otro en "Alternativas".
+  const [featuredId, setFeaturedId] = useState<string | null>(null);
+  const featured =
+    results.find((result) => result.recommendation.id === featuredId) ?? results[0] ?? null;
+  const others = results.filter((result) => result !== featured);
+
   return (
     <section aria-labelledby="results-title" className="mt-8 flex flex-col gap-4">
       <h2 id="results-title" className="sr-only">
@@ -107,37 +116,10 @@ export default function ResultsSection({
         </Alert>
       ) : (
         <>
-          <div className="flex items-center gap-1.5">
-            <p aria-live="polite" className="text-body-sm text-muted-foreground">
-              <span className="text-foreground font-mono font-semibold">{results.length}</span>{' '}
-              {results.length === 1 ? 'profesional' : 'profesionales'} · primero los que mejor
-              encajan
-            </p>
-            {/* Popover y no tooltip: se abre tocando, también en el celular. */}
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="rounded-full"
-                    aria-label="Cómo ordenamos los resultados"
-                  />
-                }
-              >
-                <MdOutlineInfo size={16} aria-hidden />
-              </PopoverTrigger>
-              <PopoverContent align="start" className="w-80">
-                <PopoverTitle>Cómo ordenamos</PopoverTitle>
-                <p className="text-body-sm text-sage-800">
-                  Arriba van quienes trabajan en lo que pediste, cubren tu zona y tienen lugar.
-                  Después pesan, en este orden: cercanía, matrícula verificada, especialidad,
-                  experiencia y cupo.
-                </p>
-              </PopoverContent>
-            </Popover>
-          </div>
+          {/* La maqueta no muestra el total: se anuncia solo al lector de pantalla. */}
+          <p aria-live="polite" className="sr-only">
+            {results.length} {results.length === 1 ? 'profesional' : 'profesionales'}
+          </p>
 
           {refreshing ? (
             <ResultsSkeleton />
@@ -168,41 +150,44 @@ export default function ResultsSection({
               </Empty>
             </Card>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-[400px_minmax(0,1fr)]">
-              <ol className="flex min-w-0 flex-col gap-3">
-                {results.map((result, index) => (
-                  <li key={result.recommendation.id}>
-                    <ResultItem
-                      result={result}
-                      position={index + 1}
-                      selected={selected?.recommendation.id === result.recommendation.id}
-                      requested={sentTo.has(result.recommendation.professionalId)}
-                      detailId={DETAIL_ID}
-                      onSelect={() => onSelect(result.recommendation.id)}
-                    />
-                  </li>
-                ))}
-              </ol>
+            <div className="flex flex-col gap-8">
+              {featured && (
+                <BestMatch
+                  results={results}
+                  featuredId={featured.recommendation.id}
+                  sentTo={sentTo}
+                  onFeaturedChange={setFeaturedId}
+                  onSelect={onSelect}
+                  onRequest={onRequest}
+                  renderProfileAction={renderProfileAction}
+                />
+              )}
 
-              <div className="hidden min-w-0 lg:block">
-                {selected && (
-                  <section
-                    id={DETAIL_ID}
-                    aria-labelledby={detailTitleId(selected.recommendation.id)}
-                    aria-live="polite"
-                    className="sticky top-24"
-                  >
-                    <Card>
-                      <ProfessionalDetail
-                        key={selected.recommendation.id}
-                        result={selected}
-                        requested={sentTo.has(selected.recommendation.professionalId)}
-                        onRequest={() => onRequest(selected)}
-                      />
-                    </Card>
-                  </section>
-                )}
-              </div>
+              {others.length > 0 && (
+                <section aria-labelledby="others-title" className="flex flex-col gap-5">
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <h3 id="others-title" className="text-foreground text-base font-semibold">
+                      Otras opciones
+                    </h3>
+                    <span className="text-muted-foreground text-sm">
+                      · primero las que mejor encajan
+                    </span>
+                  </div>
+                  <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3 p-0">
+                    {others.map((result) => (
+                      <li key={result.recommendation.id}>
+                        <ResultItem
+                          result={result}
+                          selected={selected?.recommendation.id === result.recommendation.id}
+                          requested={sentTo.has(result.recommendation.professionalId)}
+                          onSelect={() => onSelect(result.recommendation.id)}
+                          onRequest={() => onRequest(result)}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
             </div>
           )}
         </>
