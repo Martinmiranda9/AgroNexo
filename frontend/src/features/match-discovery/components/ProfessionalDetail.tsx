@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   MdArrowForward,
   MdOutlineCheckCircle,
@@ -20,6 +21,8 @@ interface ProfessionalDetailProps {
   /** Ya se envió una solicitud a este profesional. */
   requested: boolean;
   onRequest: () => void;
+  /** "Ver perfil" del profesional, al lado de la acción principal (lo compone la página). */
+  profileAction?: ReactNode;
 }
 
 /** `id` del nombre en la ficha: lo usan el panel de escritorio y el drawer de celular como título accesible. */
@@ -30,6 +33,7 @@ export default function ProfessionalDetail({
   result,
   requested,
   onRequest,
+  profileAction,
 }: ProfessionalDetailProps) {
   const { recommendation: r } = result;
   const available = hasCapacity(r);
@@ -84,6 +88,7 @@ export default function ProfessionalDetail({
       </div>
 
       <div className="border-border flex shrink-0 flex-col gap-3 border-t px-5 py-4 sm:px-8 sm:py-5">
+        {requested && profileAction}
         {requested ? (
           <Alert
             role="status"
@@ -100,24 +105,29 @@ export default function ProfessionalDetail({
           </Alert>
         ) : available ? (
           <>
-            <Button type="button" size="lg" className="self-start" onClick={onRequest}>
-              Solicitar match
-              <MdArrowForward data-icon="inline-end" size={16} aria-hidden />
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              {profileAction}
+              <Button type="button" size="lg" onClick={onRequest}>
+                Solicitar match
+                <MdArrowForward data-icon="inline-end" size={16} aria-hidden />
+              </Button>
+            </div>
             <TrustNote firstName={r.firstName} />
           </>
         ) : (
           <>
-            <Button
-              type="button"
-              size="lg"
-              className="self-start"
-              disabled
-              focusableWhenDisabled
-              aria-describedby={`full-${r.id}`}
-            >
-              Solicitar match
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              {profileAction}
+              <Button
+                type="button"
+                size="lg"
+                disabled
+                focusableWhenDisabled
+                aria-describedby={`full-${r.id}`}
+              >
+                Solicitar match
+              </Button>
+            </div>
             <p id={`full-${r.id}`} className="text-body-sm text-muted-foreground">
               {r.firstName} no tiene lugar para clientes nuevos por ahora. Probá con otro
               profesional de la lista.

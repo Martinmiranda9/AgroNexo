@@ -1,5 +1,5 @@
 import type { ProfessionalRole, SearchableRole } from '@/core/models/identity.model';
-import { NEED_TOPIC_LABELS, type CropId } from '@/shared/constants/need-labels';
+import { NEED_TOPIC_LABELS, NEED_TOPIC_ROLE, type CropId } from '@/shared/constants/need-labels';
 import {
   PROFESSIONAL_ROLE_FILTER_LABEL,
   PROFESSIONAL_ROLE_LABEL,
@@ -47,7 +47,7 @@ export const NEED_TOPICS: NeedTopic[] = [
   {
     id: 'extensive-crops',
     label: NEED_TOPIC_LABELS['extensive-crops'],
-    role: 'Agronomist',
+    role: NEED_TOPIC_ROLE['extensive-crops'],
     keywords: [
       'soja',
       'maiz',
@@ -66,7 +66,7 @@ export const NEED_TOPICS: NeedTopic[] = [
   {
     id: 'precision-ag',
     label: NEED_TOPIC_LABELS['precision-ag'],
-    role: 'Agronomist',
+    role: NEED_TOPIC_ROLE['precision-ag'],
     keywords: [
       'precision',
       'ambientes',
@@ -79,43 +79,43 @@ export const NEED_TOPICS: NeedTopic[] = [
   {
     id: 'pastures',
     label: NEED_TOPIC_LABELS['pastures'],
-    role: 'Agronomist',
+    role: NEED_TOPIC_ROLE['pastures'],
     keywords: ['pastura', 'forraj', 'verdeo', 'alfalfa', 'cria', 'rodeo'],
   },
   {
     id: 'farm-taxes',
     label: NEED_TOPIC_LABELS['farm-taxes'],
-    role: 'Accountant',
+    role: NEED_TOPIC_ROLE['farm-taxes'],
     keywords: ['impuest', 'iva', 'ganancias', 'arca', 'afip', 'retenc', 'monotribut'],
   },
   {
     id: 'grain-settlement',
     label: NEED_TOPIC_LABELS['grain-settlement'],
-    role: 'Accountant',
+    role: NEED_TOPIC_ROLE['grain-settlement'],
     keywords: ['liquidac', 'granos', 'lpg', 'cooperativa'],
   },
   {
     id: 'farm-credit',
     label: NEED_TOPIC_LABELS['farm-credit'],
-    role: 'Accountant',
+    role: NEED_TOPIC_ROLE['farm-credit'],
     keywords: ['credito', 'prestamo', 'banco', 'garantia', 'carpeta'],
   },
   {
     id: 'farm-leases',
     label: NEED_TOPIC_LABELS['farm-leases'],
-    role: 'Lawyer',
+    role: NEED_TOPIC_ROLE['farm-leases'],
     keywords: ['arrend', 'alquil', 'aparceria', 'contrato'],
   },
   {
     id: 'succession',
     label: NEED_TOPIC_LABELS['succession'],
-    role: 'Lawyer',
+    role: NEED_TOPIC_ROLE['succession'],
     keywords: ['sucesi', 'herenc', 'heredero'],
   },
   {
     id: 'campaign-financing',
     label: NEED_TOPIC_LABELS['campaign-financing'],
-    role: 'Investor',
+    role: NEED_TOPIC_ROLE['campaign-financing'],
     keywords: ['financi', 'capital', 'invertir', 'inversion', 'fondos', 'socio'],
   },
 ];

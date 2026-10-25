@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 import BackendUnavailable from '@/features/auth/components/BackendUnavailable';
-import { MatchDiscoveryScreen } from '@/features/match-discovery';
 import { getProducerProfileAction } from '@/core/actions/get-producer-profile.action';
 import { fetchCurrentUser, getSessionUser } from '@/core/auth/server';
 import { resolveSearchLocation } from '@/core/services/location.service';
 import { ROUTES } from '@/shared/constants/routes';
+import MatchDiscoveryWithProfiles from './MatchDiscoveryWithProfiles';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +30,7 @@ export default async function MatchDiscoveryPage() {
   });
 
   return (
-    <MatchDiscoveryScreen
+    <MatchDiscoveryWithProfiles
       user={{
         firstName: profile?.firstName ?? current.user.firstName ?? sessionUser.firstName ?? '',
         lastName: profile?.lastName ?? sessionUser.lastName ?? '',
