@@ -8,7 +8,7 @@ import {
   MdMoreHoriz,
   MdOutlineAgriculture,
   MdOutlineDirectionsCar,
-  MdOutlineFilterList,
+  MdOutlineEventNote,
   MdOutlineGrass,
   MdOutlineLandscape,
   MdOutlineMoreHoriz,
@@ -22,19 +22,23 @@ import type {
   FarmActivityType,
 } from '@/core/models/farm-dashboard.model';
 import { professionalRoleLabel } from '@/shared/constants/roles';
+import { Badge, BadgeDot } from '@/ui/components/Badge';
 import { Button } from '@/ui/components/Button';
-import { Card } from '@/ui/components/Card';
 import { Checkbox } from '@/ui/components/Checkbox';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/ui/components/DropdownMenu';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/ui/components/Empty';
 import { IconButton } from '@/ui/components/IconButton';
 import { NativeSelect, NativeSelectOption } from '@/ui/components/NativeSelect';
 import {
@@ -49,7 +53,6 @@ import {
 } from '@/ui/components/Pagination';
 import { SearchInput } from '@/ui/components/SearchInput';
 import { SelectionBar } from '@/ui/components/SelectionBar';
-import { StatusIndicator, type StatusIndicatorProps } from '@/ui/components/StatusIndicator';
 import {
   Table,
   TableBody,
@@ -58,6 +61,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/ui/components/Table';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/components/ToggleGroup';
 import {
   ACTIVITY_STATUS_LABEL,
   ACTIVITY_STATUS_OPTIONS,
@@ -81,11 +85,19 @@ const TYPE_ICON: Record<FarmActivityType, IconType> = {
   Other: MdOutlineMoreHoriz,
 };
 
-/** Punto del estado: gris al inicio, naranja en proceso y verde al terminar. */
-const STATUS_DOT: Record<FarmActivityStatus, StatusIndicatorProps['status']> = {
-  Started: 'idle',
-  InProgress: 'away',
-  Completed: 'online',
+/** Estado en pill clara: gris al inicio, naranja en proceso y verde al terminar. */
+const STATUS_BADGE: Record<FarmActivityStatus, 'secondary' | 'warning' | 'success'> = {
+  Started: 'secondary',
+  InProgress: 'warning',
+  Completed: 'success',
+};
+
+/** El paso siguiente de cada estado, para el botón de la fila (como el "Follow up" de la referencia Careflow). */
+const NEXT_STEP: Partial<
+  Record<FarmActivityStatus, { status: FarmActivityStatus; label: string }>
+> = {
+  Started: { status: 'InProgress', label: 'Empezar' },
+  InProgress: { status: 'Completed', label: 'Finalizar' },
 };
 
 interface ActivityTableProps {
@@ -99,10 +111,11 @@ interface ActivityTableProps {
 }
 
 /**
- * Actividad reciente del campo (el "Recent Activities" de la referencia): búsqueda y filtro por estado arriba, y la
- * tabla con fecha, labor, lote, responsable y estado. Quien puede editar una actividad cambia su estado desde "⋯" o
- * elige varias con las casillas y las pasa juntas desde la barra flotante (la de la referencia de tabla). Abajo, las
- * filas por página y la paginación.
+ * Actividad reciente del campo (la tabla "Needs your attention" de la referencia Careflow), dentro de la pestaña de la
+ * card de detalle: filtro por estado en pastillas y búsqueda arriba, y la tabla con actividad, fecha, lote,
+ * responsable y estado. Quien puede editar una actividad la pasa al paso siguiente con el botón de la fila, a otro
+ * estado desde "⋯", o elige varias con las casillas y las pasa juntas desde la barra flotante. Abajo, las filas por
+ * página y la paginación.
  */
 export default function ActivityTable({
   activities,
@@ -114,7 +127,7 @@ export default function ActivityTable({
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<string>(ALL);
   const [newestFirst, setNewestFirst] = useState(true);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [pageSize, setPageSize] = useState<number>(5);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkPending, setBulkPending] = useState(false);
@@ -194,256 +207,302 @@ export default function ActivityTable({
     clearSelection();
   };
 
-  return (
-    <Card className="flex h-full flex-col gap-4 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-heading-sm text-foreground font-medium">Actividad reciente</h2>
-        {activities.length > 0 && (
-          <div className="flex items-center gap-2">
-            <div className="w-full sm:w-60">
-              <SearchInput
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onClear={() => setQuery('')}
-                placeholder="Buscar"
-                aria-label="Buscar actividades"
-                className="rounded-full"
+  /** Paso siguiente y "⋯" de una actividad editable: los usan la tabla y la lista del celular. */
+  const rowActions = (activity: FarmActivity) => (
+    <>
+      {activity.canEdit && NEXT_STEP[activity.status] && (
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          className="mr-1"
+          disabled={pendingId === activity.id}
+          onClick={() => onChangeStatus(activity, NEXT_STEP[activity.status]!.status)}
+        >
+          {NEXT_STEP[activity.status]!.label}
+        </Button>
+      )}
+      {activity.canEdit && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <IconButton
+                variant="ghost"
+                size="sm"
+                shape="round"
+                disabled={pendingId === activity.id}
+                aria-label={`Cambiar estado de ${activity.title}`}
               />
-            </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                data-slot="button"
-                render={<Button variant="outline" aria-label="Filtrar por estado" />}
-              >
-                {status === ALL ? 'Filtro' : ACTIVITY_STATUS_LABEL[status as FarmActivityStatus]}
-                <MdOutlineFilterList data-icon="inline-end" aria-hidden />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-44">
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>Estado</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup value={status} onValueChange={setStatus}>
-                    <DropdownMenuRadioItem value={ALL}>Todas</DropdownMenuRadioItem>
-                    {ACTIVITY_STATUS_OPTIONS.map((option) => (
-                      <DropdownMenuRadioItem key={option} value={option}>
-                        {ACTIVITY_STATUS_LABEL[option]}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
-      </div>
+            }
+          >
+            <MdMoreHoriz aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-44">
+            {ACTIVITY_STATUS_OPTIONS.filter((s) => s !== activity.status).map((next) => (
+              <DropdownMenuItem key={next} onClick={() => onChangeStatus(activity, next)}>
+                Pasar a {ACTIVITY_STATUS_LABEL[next].toLowerCase()}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </>
+  );
 
-      {activities.length === 0 ? (
-        <div className="bg-surface-sunken flex flex-1 flex-col items-start justify-center gap-4 rounded-xl p-5">
-          <p className="text-body-sm text-muted-foreground">
+  if (activities.length === 0) {
+    return (
+      <Empty className="border-border rounded-xl border border-dashed">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <MdOutlineEventNote aria-hidden />
+          </EmptyMedia>
+          <EmptyTitle>Todavía no hay actividades</EmptyTitle>
+          <EmptyDescription>
             Registrá siembras, pulverizaciones o visitas para que el equipo vea en qué anda el
             campo.
-          </p>
-          {emptyAction}
-        </div>
-      ) : (
-        <div className="border-border overflow-hidden rounded-xl border">
-          <Table>
-            <TableHeader className="bg-surface-sunken">
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-10 pl-4">
-                  <Checkbox
-                    checked={allOnPage}
-                    indeterminate={someOnPage}
-                    disabled={selectableOnPage.length === 0}
-                    onCheckedChange={togglePage}
-                    aria-label="Elegir todas las actividades de esta página"
-                  />
-                </TableHead>
-                <TableHead aria-sort={newestFirst ? 'descending' : 'ascending'}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    className="-ml-2"
-                    onClick={() => setNewestFirst((current) => !current)}
-                  >
-                    Fecha
-                    {newestFirst ? (
-                      <MdArrowDownward data-icon="inline-end" aria-hidden />
-                    ) : (
-                      <MdArrowUpward data-icon="inline-end" aria-hidden />
-                    )}
-                    <span className="sr-only">
-                      {newestFirst
-                        ? ', de la más nueva a la más vieja'
-                        : ', de la más vieja a la más nueva'}
-                    </span>
-                  </Button>
-                </TableHead>
-                <TableHead>Actividad</TableHead>
-                <TableHead>Lote</TableHead>
-                <TableHead>Responsable</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="w-10 pr-3">
-                  <span className="sr-only">Acciones</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pageRows.length > 0 ? (
-                pageRows.map((activity) => {
-                  const TypeIcon = TYPE_ICON[activity.type];
-                  const isSelected = selected.has(activity.id);
-                  return (
-                    <TableRow key={activity.id} data-state={isSelected ? 'selected' : undefined}>
-                      <TableCell className="pl-4">
-                        <Checkbox
-                          checked={isSelected}
-                          disabled={!activity.canEdit}
-                          onCheckedChange={() => toggleRow(activity.id)}
-                          aria-label={`Elegir ${activity.title}`}
-                        />
-                      </TableCell>
-                      <TableCell className="text-muted-foreground tabular-nums">
-                        {formatDay(activity.date)}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex max-w-44 items-center gap-2.5">
-                          <span className="bg-surface-sunken text-foreground flex size-7 shrink-0 items-center justify-center rounded-full">
-                            <TypeIcon size={15} aria-hidden />
-                          </span>
-                          <span className="min-w-0">
-                            <span
-                              className="text-foreground block truncate font-medium"
-                              title={activity.title}
-                            >
-                              {activity.title}
-                            </span>
-                            <span className="text-caption text-muted-foreground block">
-                              {ACTIVITY_TYPE_LABEL[activity.type]}
-                              {activity.hectaresWorked !== null &&
-                                ` · ${numberLabel(activity.hectaresWorked)} ha`}
-                            </span>
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-foreground">
-                        {activity.lot?.name ?? 'Todo el campo'}
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-foreground block">{activity.author.name}</span>
-                        <span className="text-caption text-muted-foreground block">
-                          {activity.author.role
-                            ? professionalRoleLabel(activity.author.role)
-                            : 'Productor'}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <StatusIndicator
-                          status={STATUS_DOT[activity.status]}
-                          label={ACTIVITY_STATUS_LABEL[activity.status]}
-                        />
-                      </TableCell>
-                      <TableCell className="pr-3">
-                        {activity.canEdit && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger
-                              render={
-                                <IconButton
-                                  variant="ghost"
-                                  size="sm"
-                                  shape="round"
-                                  disabled={pendingId === activity.id}
-                                  aria-label={`Cambiar estado de ${activity.title}`}
-                                />
-                              }
-                            >
-                              <MdMoreHoriz aria-hidden />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="min-w-44">
-                              {ACTIVITY_STATUS_OPTIONS.filter((s) => s !== activity.status).map(
-                                (next) => (
-                                  <DropdownMenuItem
-                                    key={next}
-                                    onClick={() => onChangeStatus(activity, next)}
-                                  >
-                                    Pasar a {ACTIVITY_STATUS_LABEL[next].toLowerCase()}
-                                  </DropdownMenuItem>
-                                )
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              ) : (
-                <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={7} className="text-muted-foreground h-20 text-center">
-                    No hay actividades con esa búsqueda o estado.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+          </EmptyDescription>
+        </EmptyHeader>
+        {emptyAction && <EmptyContent>{emptyAction}</EmptyContent>}
+      </Empty>
+    );
+  }
 
-      {activities.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-muted-foreground flex items-center gap-2 text-sm">
-            <label htmlFor="activity-page-size">Filas por página</label>
-            <NativeSelect
-              id="activity-page-size"
-              size="sm"
-              value={pageSize}
-              onChange={(event) => setPageSize(Number(event.target.value))}
-            >
-              {PAGE_SIZES.map((size) => (
-                <NativeSelectOption key={size} value={size}>
-                  {size}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-            <span className="tabular-nums" aria-live="polite">
-              {firstRow}–{lastRow} de {rows.length}
-            </span>
-          </div>
-          {pageCount > 1 && (
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    disabled={currentPage === 1}
-                    onClick={() => setPage(currentPage - 1)}
-                  />
-                </PaginationItem>
-                {pageWindow(currentPage, pageCount).map((item, index) => (
-                  <PaginationItem key={item ?? `gap-${index}`}>
-                    {item === null ? (
-                      <PaginationEllipsis />
-                    ) : (
-                      <PaginationButton
-                        isActive={item === currentPage}
-                        aria-label={`Página ${item}`}
-                        onClick={() => setPage(item)}
-                      >
-                        {item}
-                      </PaginationButton>
-                    )}
-                  </PaginationItem>
-                ))}
-                <PaginationItem>
-                  <PaginationNext
-                    disabled={currentPage === pageCount}
-                    onClick={() => setPage(currentPage + 1)}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          )}
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ToggleGroup
+          aria-label="Filtrar por estado"
+          value={[status]}
+          onValueChange={(next) => setStatus((next[0] as string | undefined) ?? ALL)}
+        >
+          <ToggleGroupItem value={ALL} size="sm">
+            Todas
+          </ToggleGroupItem>
+          {ACTIVITY_STATUS_OPTIONS.map((option) => (
+            <ToggleGroupItem key={option} value={option} size="sm">
+              {ACTIVITY_STATUS_LABEL[option]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <div className="w-full sm:w-56">
+          <SearchInput
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onClear={() => setQuery('')}
+            placeholder="Buscar"
+            aria-label="Buscar actividades"
+            className="rounded-full"
+          />
         </div>
-      )}
+      </div>
+
+      <ul aria-label="Actividades" className="divide-border flex flex-col divide-y md:hidden">
+        {pageRows.length > 0 ? (
+          pageRows.map((activity) => {
+            const TypeIcon = TYPE_ICON[activity.type];
+            return (
+              <li key={activity.id} className="flex gap-3 py-3">
+                <span className="bg-surface-sunken text-foreground flex size-9 shrink-0 items-center justify-center rounded-full">
+                  <TypeIcon size={17} aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-body text-foreground font-semibold">{activity.title}</p>
+                  <p className="text-body-sm text-muted-foreground tabular-nums">
+                    {activity.lot?.name ?? 'Todo el campo'} · {formatDay(activity.date)} ·{' '}
+                    {activity.author.name}
+                  </p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Checkbox
+                      checked={selected.has(activity.id)}
+                      disabled={!activity.canEdit}
+                      onCheckedChange={() => toggleRow(activity.id)}
+                      aria-label={`Elegir ${activity.title}`}
+                    />
+                    <Badge variant={STATUS_BADGE[activity.status]}>
+                      <BadgeDot />
+                      {ACTIVITY_STATUS_LABEL[activity.status]}
+                    </Badge>
+                    <span className="ml-auto flex items-center">{rowActions(activity)}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          })
+        ) : (
+          <li className="text-body-sm text-muted-foreground py-6 text-center">
+            No hay actividades con esa búsqueda o estado.
+          </li>
+        )}
+      </ul>
+
+      <div className="border-border overflow-x-auto rounded-xl border max-md:hidden">
+        <Table density="compact">
+          <TableHeader className="bg-surface-sunken">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-10 pl-4">
+                <Checkbox
+                  checked={allOnPage}
+                  indeterminate={someOnPage}
+                  disabled={selectableOnPage.length === 0}
+                  onCheckedChange={togglePage}
+                  aria-label="Elegir todas las actividades de esta página"
+                />
+              </TableHead>
+              <TableHead>Actividad</TableHead>
+              <TableHead aria-sort={newestFirst ? 'descending' : 'ascending'}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  className="-ml-2"
+                  onClick={() => setNewestFirst((current) => !current)}
+                >
+                  Fecha
+                  {newestFirst ? (
+                    <MdArrowDownward data-icon="inline-end" aria-hidden />
+                  ) : (
+                    <MdArrowUpward data-icon="inline-end" aria-hidden />
+                  )}
+                  <span className="sr-only">
+                    {newestFirst
+                      ? ', de la más nueva a la más vieja'
+                      : ', de la más vieja a la más nueva'}
+                  </span>
+                </Button>
+              </TableHead>
+              <TableHead>Lote</TableHead>
+              <TableHead>Responsable</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="w-10 pr-3">
+                <span className="sr-only">Acciones</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pageRows.length > 0 ? (
+              pageRows.map((activity) => {
+                const TypeIcon = TYPE_ICON[activity.type];
+                const isSelected = selected.has(activity.id);
+                return (
+                  <TableRow key={activity.id} data-state={isSelected ? 'selected' : undefined}>
+                    <TableCell className="pl-4">
+                      <Checkbox
+                        checked={isSelected}
+                        disabled={!activity.canEdit}
+                        onCheckedChange={() => toggleRow(activity.id)}
+                        aria-label={`Elegir ${activity.title}`}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex max-w-36 items-center gap-2.5">
+                        <span className="bg-surface-sunken text-foreground flex size-7 shrink-0 items-center justify-center rounded-full">
+                          <TypeIcon size={15} aria-hidden />
+                        </span>
+                        <span className="min-w-0">
+                          <span
+                            className="text-foreground block truncate font-medium"
+                            title={activity.title}
+                          >
+                            {activity.title}
+                          </span>
+                          <span className="text-caption text-muted-foreground block">
+                            {ACTIVITY_TYPE_LABEL[activity.type]}
+                            {activity.hectaresWorked !== null &&
+                              ` · ${numberLabel(activity.hectaresWorked)} ha`}
+                          </span>
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatDay(activity.date)}
+                    </TableCell>
+                    <TableCell className="text-foreground">
+                      {activity.lot?.name ?? 'Todo el campo'}
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-foreground block">{activity.author.name}</span>
+                      <span className="text-caption text-muted-foreground block">
+                        {activity.author.role
+                          ? professionalRoleLabel(activity.author.role)
+                          : 'Productor'}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={STATUS_BADGE[activity.status]}>
+                        <BadgeDot />
+                        {ACTIVITY_STATUS_LABEL[activity.status]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="pr-3 text-right whitespace-nowrap">
+                      {rowActions(activity)}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            ) : (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={7} className="text-muted-foreground h-20 text-center">
+                  No hay actividades con esa búsqueda o estado.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="text-muted-foreground flex items-center gap-2 text-sm">
+          <label htmlFor="activity-page-size">Filas por página</label>
+          <NativeSelect
+            id="activity-page-size"
+            size="sm"
+            value={pageSize}
+            onChange={(event) => setPageSize(Number(event.target.value))}
+          >
+            {PAGE_SIZES.map((size) => (
+              <NativeSelectOption key={size} value={size}>
+                {size}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <span className="tabular-nums" aria-live="polite">
+            {firstRow}–{lastRow} de {rows.length}
+          </span>
+        </div>
+        {pageCount > 1 && (
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  disabled={currentPage === 1}
+                  onClick={() => setPage(currentPage - 1)}
+                />
+              </PaginationItem>
+              {pageWindow(currentPage, pageCount).map((item, index) => (
+                <PaginationItem key={item ?? `gap-${index}`}>
+                  {item === null ? (
+                    <PaginationEllipsis />
+                  ) : (
+                    <PaginationButton
+                      isActive={item === currentPage}
+                      aria-label={`Página ${item}`}
+                      onClick={() => setPage(item)}
+                    >
+                      {item}
+                    </PaginationButton>
+                  )}
+                </PaginationItem>
+              ))}
+              <PaginationItem>
+                <PaginationNext
+                  disabled={currentPage === pageCount}
+                  onClick={() => setPage(currentPage + 1)}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )}
+      </div>
 
       <SelectionBar
         count={selected.size}
@@ -463,6 +522,6 @@ export default function ActivityTable({
           </Button>
         ))}
       </SelectionBar>
-    </Card>
+    </div>
   );
 }

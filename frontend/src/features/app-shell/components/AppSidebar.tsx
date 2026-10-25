@@ -3,20 +3,13 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  MdAdd,
-  MdOutlineHelpOutline,
-  MdOutlineLogout,
-  MdOutlineMenu,
-  MdOutlineMenuOpen,
-} from 'react-icons/md';
+import { MdAdd, MdOutlineMenu, MdOutlineMenuOpen } from 'react-icons/md';
 import { NEW_FARM_ROUTE, ROUTES, farmRoute } from '@/shared/constants/routes';
 import { InitialsAvatar } from '@/ui/components/Avatar';
 import { Badge } from '@/ui/components/Badge';
 import BrandLogo from '@/ui/components/BrandLogo';
 import { Button } from '@/ui/components/Button';
 import { IconButton } from '@/ui/components/IconButton';
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/components/Popover';
 import { Separator } from '@/ui/components/Separator';
 import {
   Sidebar,
@@ -29,10 +22,10 @@ import {
 } from '@/ui/components/Sidebar';
 import { Skeleton } from '@/ui/components/Skeleton';
 import { useWorkspaces } from '../hooks/useWorkspaces';
-import { NAV, SPACE_CAPTION, isActiveHref, signOut } from '../navigation';
+import { NAV, SPACE_CAPTION, isActiveHref } from '../navigation';
 import type { AppUser } from '../types';
-import ScreenGuideContent from './ScreenGuideContent';
 import SearchCommand from './SearchCommand';
+import SidebarAccount from './SidebarAccount';
 import WithLabel from './WithLabel';
 
 interface AppSidebarProps {
@@ -52,7 +45,8 @@ const farmInitial = (name: string) => name.trim().charAt(0).toUpperCase() || 'C'
 
 /**
  * Sidebar del marco en una sola columna, como la referencia: arriba el logo con el espacio del usuario y el botón para
- * colapsar, la búsqueda y el menú principal; en el medio "Mis campos"; abajo la ayuda y el cierre de sesión.
+ * colapsar, la búsqueda y el menú principal; en el medio "Mis campos"; abajo la tarjeta de la cuenta (perfil y cierre
+ * de sesión).
  * Colapsado quedan los íconos con su nombre en tooltip; el ítem activo va en pine.
  */
 export default function AppSidebar({
@@ -186,24 +180,8 @@ export default function AppSidebar({
         </nav>
       </SidebarContent>
 
-      <SidebarFooter>
-        <Popover>
-          <WithLabel label="Ayuda" show={collapsed}>
-            <PopoverTrigger
-              render={<SidebarItem icon={<MdOutlineHelpOutline size={20} aria-hidden />} />}
-            >
-              Ayuda
-            </PopoverTrigger>
-          </WithLabel>
-          <PopoverContent side="right" align="end" sideOffset={10}>
-            <ScreenGuideContent pathname={pathname} />
-          </PopoverContent>
-        </Popover>
-        <WithLabel label="Cerrar sesión" show={collapsed}>
-          <SidebarItem onClick={signOut} icon={<MdOutlineLogout size={20} aria-hidden />}>
-            Cerrar sesión
-          </SidebarItem>
-        </WithLabel>
+      <SidebarFooter className="border-t-0">
+        <SidebarAccount user={user} />
       </SidebarFooter>
     </Sidebar>
   );

@@ -9,7 +9,8 @@ import { Spinner } from './Spinner';
  * el tacto un press suave (active:scale). Adaptado a AgroNexo:
  * - el primario es verde campo 700 con hover en 800 (`primary-hover`), no al 90 %;
  * - destructive es tinte rojo claro + texto rojo (combinación de la identidad);
- * - suma los tamaños `xs`, `icon-xs`, `icon-sm`, `icon-lg` y la prop `loading` que ya usaba la app.
+ * - suma los tamaños `xs`, `icon-xs`, `icon-sm`, `icon-lg` y la prop `loading` que ya usaba la app;
+ * - suma `inverse`, para acciones sobre fondo pine.
  */
 const buttonVariants = cva(
   [
@@ -38,6 +39,9 @@ const buttonVariants = cva(
         surface:
           'bg-card text-foreground border border-border [box-shadow:var(--shadow-s)] hover:bg-field-50 hover:border-field-200',
         destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/20',
+        // Sobre superficies pine (card destacada, barra de selección): tinte claro con hairline, como el Badge `inverse`.
+        inverse:
+          'bg-sage-50/10 text-sage-50 border border-sage-50/25 hover:bg-sage-50/20 focus-visible:ring-sage-50/60 focus-visible:ring-offset-pine',
         link: 'text-foreground underline-offset-4 hover:underline hover:text-ring',
       },
       size: {

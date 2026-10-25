@@ -8,18 +8,25 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/components/Tooltip
 interface HeaderPopoverButtonProps {
   label: string;
   icon: ReactNode;
+  /** `surface` (blanco con borde) sobre el lienzo; `ghost` en la barra blanca del celular. */
+  variant?: 'surface' | 'ghost';
   children: ReactNode;
 }
 
 /** Ícono redondo blanco de la barra de arriba (avisos, ayuda) que abre su contenido en un popover debajo. */
-export default function HeaderPopoverButton({ label, icon, children }: HeaderPopoverButtonProps) {
+export default function HeaderPopoverButton({
+  label,
+  icon,
+  variant = 'surface',
+  children,
+}: HeaderPopoverButtonProps) {
   return (
     <Popover>
       <Tooltip>
         <TooltipTrigger
           render={
             <PopoverTrigger
-              render={<IconButton variant="surface" size="lg" shape="round" aria-label={label} />}
+              render={<IconButton variant={variant} size="lg" shape="round" aria-label={label} />}
             />
           }
         >
