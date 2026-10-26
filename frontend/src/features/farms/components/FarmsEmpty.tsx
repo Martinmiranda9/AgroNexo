@@ -33,7 +33,7 @@ export default function FarmsEmpty({ viewer, onCreate }: FarmsEmptyProps) {
   const { title, description } = COPY[viewer];
 
   return (
-    <Card>
+    <Card className="flex min-h-90 lg:min-h-105">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
