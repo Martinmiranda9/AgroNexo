@@ -68,6 +68,7 @@ export {
   InitialsAvatar,
 } from './Avatar';
 export { default as IconContainer } from './IconContainer';
+export { default as FieldShape, hasFieldShape } from './FieldShape';
 export { default as GoogleButton } from './GoogleButton';
 export { default as VerificationBanner } from './VerificationBanner';
 export {

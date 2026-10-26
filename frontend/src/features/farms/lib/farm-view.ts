@@ -29,3 +29,44 @@ export function sortWorkspaces(workspaces: Workspace[]): Workspace[] {
       a.name.localeCompare(b.name, 'es')
   );
 }
+
+/** "ID 200001 · 350 ha · Tandil, Buenos Aires": lo que haya cargado (la ubicación sale del perímetro dibujado). */
+export function farmMeta(
+  workspace: Pick<Workspace, 'publicId' | 'totalHectares' | 'locality' | 'province'>
+): string {
+  const place = [workspace.locality, workspace.province].filter(Boolean).join(', ');
+  return [`ID ${workspace.publicId}`, hectaresLabel(workspace.totalHectares), place]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** Campos por página en la lista; la búsqueda, el filtro y el paginador aparecen recién cuando hay más. */
+export const FARMS_PAGE_SIZE = 6;
+
+export type FarmStatusFilter = 'all' | 'active' | 'archived';
+
+const normalized = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+
+/** Filtra por estado y por nombre o ID (sin distinguir mayúsculas ni tildes). */
+export function filterWorkspaces(
+  workspaces: Workspace[],
+  query: string,
+  status: FarmStatusFilter
+): Workspace[] {
+  const text = normalized(query);
+  return workspaces.filter((workspace) => {
+    const archived = workspace.archivedAt !== null;
+    if (status === 'active' && archived) return false;
+    if (status === 'archived' && !archived) return false;
+    return (
+      !text ||
+      normalized(workspace.name).includes(text) ||
+      String(workspace.publicId).includes(text)
+    );
+  });
+}

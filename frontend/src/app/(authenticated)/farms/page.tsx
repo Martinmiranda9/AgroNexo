@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
 import { getWorkspacesAction } from '@/core/actions/get-workspaces.action';
 import { fetchCurrentUser, getSessionUser } from '@/core/auth/server';
-import { AppLayout } from '@/features/app-shell';
+import { AppLayout, HeaderActions } from '@/features/app-shell';
 import BackendUnavailable from '@/features/auth/components/BackendUnavailable';
-import FarmsScreen from '@/features/farms/components/FarmsScreen';
+import { FarmsError, FarmsScreen } from '@/features/farms';
 import { ROUTES } from '@/shared/constants/routes';
 
 export const dynamic = 'force-dynamic';
@@ -30,8 +30,8 @@ export default async function FarmsPage({
   if (viewer !== 'Producer' && viewer !== 'Professional') redirect(ROUTES.dashboard);
 
   if (result.status === 'unauthorized') redirect(ROUTES.login);
-  if (result.status !== 'ok') return <BackendUnavailable />;
 
+  // Avisos y ayuda van en la fila del título, como en el tablero, no en una barra aparte.
   return (
     <AppLayout
       user={{
@@ -41,10 +41,23 @@ export default async function FarmsPage({
         publicId: current.user.publicId ?? null,
         avatarUrl: sessionUser.picture,
       }}
+      desktopHeader={false}
     >
-      <main className="mx-auto max-w-[1180px] pt-4 pb-10">
-        <FarmsScreen workspaces={result.workspaces} viewer={viewer} startCreating={nuevo === '1'} />
-      </main>
+      {result.status === 'ok' ? (
+        <main>
+          <FarmsScreen
+            workspaces={result.workspaces}
+            viewer={viewer}
+            startCreating={nuevo === '1'}
+            toolbar={<HeaderActions />}
+          />
+        </main>
+      ) : (
+        // La sesión está bien pero la lista no llegó: el error va dentro del marco, con reintentar.
+        <main>
+          <FarmsError viewer={viewer} toolbar={<HeaderActions />} />
+        </main>
+      )}
     </AppLayout>
   );
 }
