@@ -62,8 +62,9 @@ export default function AppSidebar({
 
   const activeFarms = (farms ?? []).filter((farm) => farm.archivedAt === null);
   const shownFarms = activeFarms.slice(0, MAX_FARMS);
-  // Dentro de un campo de la lista, el activo es ese campo y no la sección "Campos".
-  const insideListedFarm = shownFarms.some((farm) => pathname === farmRoute(farm.farmId));
+  // Dentro de un campo de la lista (en cualquiera de sus solapas), el activo es ese campo y no la sección "Campos".
+  const isFarmActive = (farmId: string) => isActiveHref(pathname, farmRoute(farmId));
+  const insideListedFarm = shownFarms.some((farm) => isFarmActive(farm.farmId));
 
   const counter = (count: number, onActive: boolean): ReactNode =>
     count > 0 ? (
@@ -148,7 +149,9 @@ export default function AppSidebar({
             ) : (
               shownFarms.map((farm) => {
                 const href = farmRoute(farm.farmId);
-                const active = pathname === href;
+                const active = isFarmActive(farm.farmId);
+                // En el Resumen el link es la página actual; en otra solapa, el campo que la contiene.
+                const current = pathname === href ? 'page' : active ? 'true' : undefined;
                 return (
                   <WithLabel key={farm.farmId} label={farm.name} show={collapsed}>
                     <SidebarItem
@@ -162,7 +165,7 @@ export default function AppSidebar({
                         />
                       }
                     >
-                      <Link href={href} aria-current={active ? 'page' : undefined}>
+                      <Link href={href} aria-current={current}>
                         {farm.name}
                       </Link>
                     </SidebarItem>
