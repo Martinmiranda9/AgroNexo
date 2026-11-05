@@ -6,7 +6,7 @@ using AgroNexo.Domain.Entities;
 namespace AgroNexo.Application.Farms.UseCases;
 
 /// <summary>
-/// Mapeo de campañas, lotes y cultivos a sus DTOs.
+/// Mapeo de campañas, lotes, cultivos y etiquetas a sus DTOs.
 /// </summary>
 public static class FarmPlanningMapper
 {
@@ -31,7 +31,14 @@ public static class FarmPlanningMapper
         BoundaryCoordinates = GeometryHelper.ToCoordinateDtos(lot.Boundary),
         CreatedBy = authors.Resolve(lot.CreatedByProfessionalId),
         BoundaryEditedBy = lot.Boundary != null ? authors.Resolve(lot.BoundaryEditedByProfessionalId) : null,
-        BoundaryEditedAt = lot.BoundaryEditedAt
+        BoundaryEditedAt = lot.BoundaryEditedAt,
+        Tags = lot.Tags.OrderBy(t => t.Name).Select(ToResponse).ToList()
+    };
+
+    public static LotTagResponse ToResponse(LotTag tag) => new()
+    {
+        Id = tag.Id,
+        Name = tag.Name
     };
 
     public static LotCropResponse ToResponse(LotCrop crop, DateOnly today) => new()
@@ -39,6 +46,12 @@ public static class FarmPlanningMapper
         Id = crop.Id,
         CampaignId = crop.CampaignId,
         Crop = crop.Crop,
+        Sequence = crop.Sequence,
+        Variety = crop.Variety,
+        SeedingRate = crop.SeedingRate,
+        SeedingRateUnit = crop.SeedingRateUnit,
+        PlannedHectares = crop.PlannedHectares,
+        PlannedSowingDate = crop.PlannedSowingDate,
         SowingDate = crop.SowingDate,
         ExpectedHarvestDate = crop.ExpectedHarvestDate,
         Phase = PhaseOf(crop, today)
