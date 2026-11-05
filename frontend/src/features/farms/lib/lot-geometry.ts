@@ -1,3 +1,4 @@
+import type { Lot } from '@/core/models/farm-dashboard.model';
 import type { GeoPoint } from '@/core/models/farm.model';
 
 /**
@@ -5,6 +6,12 @@ import type { GeoPoint } from '@/core/models/farm.model';
  * declaran. Lo que se chequea acá sirve para avisar (afuera del perímetro, encima de otro lote) y para no mandar un
  * borde cruzado, que es lo único que el backend rechaza.
  */
+
+/** Los lotes dibujados como formas del mapa, con su nombre de etiqueta (los que no tienen dibujo no van). */
+export const drawnLotShapes = (lots: Lot[]) =>
+  lots
+    .filter((lot) => lot.boundaryCoordinates.length > 0)
+    .map((lot) => ({ id: lot.id, label: lot.name, points: openRing(lot.boundaryCoordinates) }));
 
 /** Las esquinas sin el punto de cierre: el backend devuelve el anillo cerrado (el último repite el primero). */
 export function openRing(points: GeoPoint[]): GeoPoint[] {
@@ -152,4 +159,76 @@ export function parseCoordinates(text: string): GeoPoint | null {
   if (latitude === null || longitude === null) return null;
   if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
   return { latitude, longitude };
+}
+
+/** Radio medio de la Tierra, en metros. */
+const EARTH_RADIUS = 6_371_008.8;
+const M2_PER_HECTARE = 10_000;
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+/**
+ * Superficie aproximada del dibujo, en hectáreas (proyección plana alrededor del lote; sobra para un lote). Solo para
+ * proponer un número al importar o dividir: las hectáreas del lote son siempre las que se declaran.
+ */
+export function areaHectares(points: GeoPoint[]): number {
+  const corners = openRing(points);
+  if (corners.length < 3) return 0;
+
+  const latitude0 = toRadians(centerOf(corners).latitude);
+  const xy = corners.map((p) => ({
+    x: toRadians(p.longitude) * Math.cos(latitude0) * EARTH_RADIUS,
+    y: toRadians(p.latitude) * EARTH_RADIUS,
+  }));
+  const twiceArea = xy.reduce((sum, a, i) => {
+    const b = xy[(i + 1) % xy.length]!;
+    return sum + a.x * b.y - b.x * a.y;
+  }, 0);
+  return Math.abs(twiceArea) / 2 / M2_PER_HECTARE;
+}
+
+/** Hectáreas para proponer en un campo del formulario: con un decimal. */
+export const roundHectares = (hectares: number) => Math.round(hectares * 10) / 10;
+
+/** Dónde se cortan los tramos `a-b` y `c-d`, si se cortan en un punto interior. */
+function crossingPoint(a: GeoPoint, b: GeoPoint, c: GeoPoint, d: GeoPoint): GeoPoint | null {
+  if (!segmentsCross(a, b, c, d)) return null;
+  const denominator =
+    (b.longitude - a.longitude) * (d.latitude - c.latitude) -
+    (b.latitude - a.latitude) * (d.longitude - c.longitude);
+  const t =
+    ((c.longitude - a.longitude) * (d.latitude - c.latitude) -
+      (c.latitude - a.latitude) * (d.longitude - c.longitude)) /
+    denominator;
+  return {
+    latitude: a.latitude + t * (b.latitude - a.latitude),
+    longitude: a.longitude + t * (b.longitude - a.longitude),
+  };
+}
+
+/**
+ * Corta el dibujo de un lote con la línea `start → end` y devuelve las dos partes (sin el punto de cierre). La línea
+ * tiene que cruzar el borde exactamente dos veces (entrar y salir una sola vez); si no, `null`.
+ */
+export function splitByLine(
+  points: GeoPoint[],
+  start: GeoPoint,
+  end: GeoPoint
+): [GeoPoint[], GeoPoint[]] | null {
+  const corners = openRing(points);
+  if (corners.length < 3) return null;
+
+  const crossings = edgesOf(corners)
+    .map(([a, b], edge) => ({ edge, point: crossingPoint(a, b, start, end) }))
+    .filter((crossing): crossing is { edge: number; point: GeoPoint } => crossing.point !== null);
+  if (crossings.length !== 2) return null;
+
+  const [first, second] = crossings as [(typeof crossings)[0], (typeof crossings)[0]];
+  const one = [first.point, ...corners.slice(first.edge + 1, second.edge + 1), second.point];
+  const other = [
+    second.point,
+    ...corners.slice(second.edge + 1),
+    ...corners.slice(0, first.edge + 1),
+    first.point,
+  ];
+  return [one, other];
 }
