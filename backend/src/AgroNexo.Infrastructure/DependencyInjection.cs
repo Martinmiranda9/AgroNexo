@@ -1,4 +1,5 @@
 using AgroNexo.Application.Common.Interfaces;
+using AgroNexo.Application.Farms.Services;
 using AgroNexo.Domain.Interfaces;
 using AgroNexo.Infrastructure.Data;
 using AgroNexo.Infrastructure.Repositories;
@@ -40,7 +41,12 @@ public static class DependencyInjection
         services.AddScoped<IFarmMemberRepository, FarmMemberRepository>();
         services.AddScoped<ICampaignRepository, CampaignRepository>();
         services.AddScoped<ILotRepository, LotRepository>();
+        services.AddScoped<ILotTagRepository, LotTagRepository>();
         services.AddScoped<IFarmActivityRepository, FarmActivityRepository>();
+        services.AddScoped<IWorkOrderShareTokenRepository, WorkOrderShareTokenRepository>();
+
+        // PDF de las órdenes de trabajo (QuestPDF)
+        services.AddSingleton<IWorkOrderPdfRenderer, QuestPdfWorkOrderRenderer>();
 
         // Register Unit of Work
         services.AddScoped<IUnitOfWork, UnitOfWork>();

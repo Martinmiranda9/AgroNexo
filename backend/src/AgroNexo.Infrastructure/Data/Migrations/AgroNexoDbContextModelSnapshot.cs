@@ -136,6 +136,13 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AssigneeMemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AssigneeName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.Property<Guid?>("AuthorProfessionalId")
                         .HasColumnType("uuid");
 
@@ -151,6 +158,17 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
+                    b.Property<decimal?>("ExecutedHectares")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateOnly?>("ExecutedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ExecutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<Guid>("FarmId")
                         .HasColumnType("uuid");
 
@@ -164,6 +182,9 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<DateOnly?>("PlannedDate")
+                        .HasColumnType("date");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -179,7 +200,12 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("Visibility")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("AssigneeMemberId");
 
                     b.HasIndex("AuthorProfessionalId");
 
@@ -189,7 +215,85 @@ namespace AgroNexo.Infrastructure.Data.Migrations
 
                     b.HasIndex("FarmId", "Date");
 
+                    b.HasIndex("FarmId", "PlannedDate");
+
                     b.ToTable("farm_activities", (string)null);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.FarmActivityInput", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("AppliedDose")
+                        .HasPrecision(14, 4)
+                        .HasColumnType("numeric(14,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Dose")
+                        .HasPrecision(14, 4)
+                        .HasColumnType("numeric(14,4)");
+
+                    b.Property<int>("DoseUnit")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.ToTable("farm_activity_inputs", (string)null);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.FarmActivityStatusChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChangedByProfessionalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("FromStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ToStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ViaShareLink")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId", "CreatedAt");
+
+                    b.ToTable("farm_activity_status_changes", (string)null);
                 });
 
             modelBuilder.Entity("AgroNexo.Domain.Entities.FarmMember", b =>
@@ -266,10 +370,16 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("MergedIntoLotId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ParentLotId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -305,20 +415,67 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Property<Guid>("LotId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("PlannedHectares")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateOnly?>("PlannedSowingDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal?>("SeedingRate")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int?>("SeedingRateUnit")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
                     b.Property<DateOnly?>("SowingDate")
                         .HasColumnType("date");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Variety")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CampaignId");
 
-                    b.HasIndex("LotId", "CampaignId", "Crop")
-                        .IsUnique();
+                    b.HasIndex("LotId", "CampaignId");
 
                     b.ToTable("lot_crops", (string)null);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.LotTag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FarmId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FarmId");
+
+                    b.ToTable("lot_tags", (string)null);
                 });
 
             modelBuilder.Entity("AgroNexo.Domain.Entities.Match", b =>
@@ -682,6 +839,65 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.ToTable("tenants", (string)null);
                 });
 
+            modelBuilder.Entity("AgroNexo.Domain.Entities.WorkOrderShareToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedByProfessionalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FarmId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.HasIndex("FarmId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("work_order_share_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("lot_tag_links", b =>
+                {
+                    b.Property<Guid>("LotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("LotTagId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("LotId", "LotTagId");
+
+                    b.HasIndex("LotTagId");
+
+                    b.ToTable("lot_tag_links");
+                });
+
             modelBuilder.Entity("AgroNexo.Domain.Entities.Campaign", b =>
                 {
                     b.HasOne("AgroNexo.Domain.Entities.Farm", null)
@@ -712,6 +928,11 @@ namespace AgroNexo.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("AgroNexo.Domain.Entities.FarmActivity", b =>
                 {
+                    b.HasOne("AgroNexo.Domain.Entities.FarmMember", null)
+                        .WithMany()
+                        .HasForeignKey("AssigneeMemberId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("AgroNexo.Domain.Entities.Professional", null)
                         .WithMany()
                         .HasForeignKey("AuthorProfessionalId")
@@ -732,6 +953,24 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("LotId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.FarmActivityInput", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.FarmActivity", null)
+                        .WithMany("Inputs")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.FarmActivityStatusChange", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.FarmActivity", null)
+                        .WithMany("StatusChanges")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AgroNexo.Domain.Entities.FarmMember", b =>
@@ -780,6 +1019,15 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .WithMany("Crops")
                         .HasForeignKey("LotId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.LotTag", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.Farm", null)
+                        .WithMany()
+                        .HasForeignKey("FarmId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -896,6 +1144,43 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.WorkOrderShareToken", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.FarmActivity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgroNexo.Domain.Entities.Farm", null)
+                        .WithMany()
+                        .HasForeignKey("FarmId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("lot_tag_links", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.Lot", null)
+                        .WithMany()
+                        .HasForeignKey("LotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgroNexo.Domain.Entities.LotTag", null)
+                        .WithMany()
+                        .HasForeignKey("LotTagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.FarmActivity", b =>
+                {
+                    b.Navigation("Inputs");
+
+                    b.Navigation("StatusChanges");
                 });
 
             modelBuilder.Entity("AgroNexo.Domain.Entities.Lot", b =>

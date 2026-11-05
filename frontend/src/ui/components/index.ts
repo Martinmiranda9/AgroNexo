@@ -45,6 +45,18 @@ export { Badge, BadgeDot, badgeVariants } from './Badge';
 export { Spinner } from './Spinner';
 export { Alert, AlertTitle, AlertDescription, AlertAction } from './Alert';
 export { Checkbox, CheckboxCard } from './Checkbox';
+export { Combobox, type ComboboxOption, type ComboboxProps } from './Combobox';
+export {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from './Command';
 export { PhoneInput } from './PhoneInput';
 export {
   Field,
@@ -69,6 +81,7 @@ export {
 } from './Avatar';
 export { default as IconContainer } from './IconContainer';
 export { default as FieldShape, hasFieldShape } from './FieldShape';
+export { FileInput, type FileInputProps } from './FileInput';
 export { default as GoogleButton } from './GoogleButton';
 export { default as VerificationBanner } from './VerificationBanner';
 export {
@@ -171,6 +184,7 @@ export {
   pageWindow,
 } from './Pagination';
 export { SelectionBar } from './SelectionBar';
+export { ActionBar, ActionBarSpacer } from './ActionBar';
 export { StatStrip, StatStripItem } from './StatStrip';
 export { SectionHeader } from './SectionHeader';
 export { Steps } from './Steps';

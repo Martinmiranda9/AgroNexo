@@ -4,7 +4,7 @@ using AgroNexo.Domain.Enums;
 namespace AgroNexo.Application.Farms.DTOs;
 
 /// <summary>
-/// Cambio de estado de una actividad: Inicio, En proceso o Finalizado.
+/// Cambio de estado de una actividad u orden: Pendiente, Inicio, En proceso o Finalizado.
 /// </summary>
 public class UpdateFarmActivityStatusRequest
 {

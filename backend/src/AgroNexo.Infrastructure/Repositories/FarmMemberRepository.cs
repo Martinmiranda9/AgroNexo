@@ -26,6 +26,14 @@ public class FarmMemberRepository : IFarmMemberRepository
         return await Members.FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<FarmMember>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0)
+            return Array.Empty<FarmMember>();
+
+        return await Members.AsNoTracking().Where(m => ids.Contains(m.Id)).ToListAsync(cancellationToken);
+    }
+
     public async Task<FarmMember?> GetActiveAsync(Guid farmId, Guid professionalId, CancellationToken cancellationToken = default)
     {
         return await Members.FirstOrDefaultAsync(

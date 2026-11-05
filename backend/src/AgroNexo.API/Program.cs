@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
+using AgroNexo.API.Controllers;
 using AgroNexo.API.Middlewares;
 using AgroNexo.API.Services;
 using AgroNexo.Application;
@@ -204,6 +206,17 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+// Límite de pedidos de los links públicos de las órdenes (se abren sin sesión): por IP, ventana de un minuto.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    var permits = builder.Configuration.GetValue("RateLimiting:PublicWorkOrders:PermitsPerMinute", PublicWorkOrdersRateLimit.DefaultPermitsPerMinute);
+    options.AddPolicy(PublicWorkOrdersRateLimit.PolicyName, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
 // Detrás de nginx/Caddy la IP y el esquema reales llegan en X-Forwarded-*.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -247,6 +260,7 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseMiddleware<TenantMiddleware>();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 
