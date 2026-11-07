@@ -23,6 +23,8 @@ public class LotConfiguration : IEntityTypeConfiguration<Lot>
         builder.Property(l => l.CreatedByProfessionalId);
         builder.Property(l => l.BoundaryEditedByProfessionalId);
         builder.Property(l => l.BoundaryEditedAt);
+        builder.Property(l => l.ParentLotId);
+        builder.Property(l => l.MergedIntoLotId);
 
         builder.HasIndex(l => l.FarmId);
         builder.HasIndex(l => l.Boundary).HasMethod("gist");
@@ -38,5 +40,16 @@ public class LotConfiguration : IEntityTypeConfiguration<Lot>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.Navigation(l => l.Crops).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Lote ↔ etiqueta: borrar una etiqueta la saca de los lotes.
+        builder.HasMany(l => l.Tags)
+            .WithMany()
+            .UsingEntity(
+                "lot_tag_links",
+                r => r.HasOne(typeof(LotTag)).WithMany().HasForeignKey("LotTagId").OnDelete(DeleteBehavior.Cascade),
+                l => l.HasOne(typeof(Lot)).WithMany().HasForeignKey("LotId").OnDelete(DeleteBehavior.Cascade),
+                j => j.HasKey("LotId", "LotTagId"));
+
+        builder.Navigation(l => l.Tags).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

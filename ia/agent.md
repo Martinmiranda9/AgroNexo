@@ -13,6 +13,14 @@ Plataforma donde un **productor** busca profesionales (agrónomo, contador, inve
 
 Fuera de alcance: bot de WhatsApp, liquidación de impuestos, inversión patrimonial, compra colectiva de insumos.
 
+### 2.1 Visión: agentes por rol (decisión de oct 2026, aún sin implementar)
+- Cada rol del equipo (agrónomo, contador, asesor de inversión) tiene un agente especializado que trabaja a la par del usuario sobre el dashboard del campo/lote.
+- Cada agente accede solo al campo y a los datos del área de su rol. Ningún agente accede al dashboard ni al agente de otro rol. El productor, dueño del campo, accede a todo lo cargado en el workspace; no ve las conversaciones privadas de cada profesional con su agente (a confirmar).
+- El aislamiento lo aplica el backend: el agente opera con la identidad y los permisos de su usuario, con las mismas policies e `IFarmAccessService`. Nunca se resuelve por prompt.
+- Los agentes no se comunican entre sí: el vínculo entre roles pasa por registros compartidos del workspace con visibilidad definida.
+- Etapa 1: solo lectura, con citas a los registros del campo. Etapa 2: borradores que el usuario confirma, con registro de quién validó. El agente no emite recomendaciones agronómicas.
+- Pendiente antes de implementar: matriz de visibilidad rol × tipo de dato, y definir el orden con el bot de WhatsApp (sin carga fácil de datos, el agente conoce un campo vacío).
+
 ## 3. Stack
 - **Backend:** .NET 8 · ASP.NET Core Web API · Firebase Authentication (JWT RS256) · PostgreSQL con PostGIS · EF Core 8 con NetTopologySuite · Swagger · Docker.
 - **Frontend:** Next.js 15 + React 19 + TypeScript · Tailwind CSS 4 · Cashmere (registro shadcn, variantes sobre Base UI) · Google Material Icons (`react-icons/md`) · `motion/react` · Firebase Auth en cliente con cookie de sesión httpOnly · Gemini para la búsqueda asistida. Mobile-first.
@@ -104,6 +112,7 @@ Cubrir siempre: reglas de negocio del match, acceso a campos compartidos, aislam
 - No exponer entidades de EF Core en ningún response.
 - No usar el token de desarrollo ni la clave simétrica fuera de Development.
 - No introducir colores, fuentes o componentes fuera del UI Kit en el frontend.
+- No darle a un agente acceso a datos fuera del rol y los permisos de su usuario, ni resolver ese límite con instrucciones de prompt.
 
 ## 14. Definition of Done
 Endpoints documentados en Swagger. Rutas protegidas con su policy. Aislamiento de tenant y acceso a campos compartidos probados. DTOs validados, dominio nunca expuesto. Códigos HTTP según §9. Tests unitarios de los use cases y tests de integración/E2E del flujo nuevo, corridos y reportados con su resultado real. En frontend, además, el checklist del UI Kit.

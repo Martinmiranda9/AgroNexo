@@ -7,6 +7,7 @@ import {
   MdArrowUpward,
   MdMoreHoriz,
   MdOutlineAgriculture,
+  MdOutlineAssignment,
   MdOutlineDirectionsCar,
   MdOutlineEventNote,
   MdOutlineGrass,
@@ -21,7 +22,6 @@ import type {
   FarmActivityStatus,
   FarmActivityType,
 } from '@/core/models/farm-dashboard.model';
-import { professionalRoleLabel } from '@/shared/constants/roles';
 import { Badge, BadgeDot } from '@/ui/components/Badge';
 import { Button } from '@/ui/components/Button';
 import { Checkbox } from '@/ui/components/Checkbox';
@@ -66,6 +66,7 @@ import {
   ACTIVITY_STATUS_LABEL,
   ACTIVITY_STATUS_OPTIONS,
   ACTIVITY_TYPE_LABEL,
+  authorRoleLabel,
   formatDay,
   numberLabel,
 } from '../../lib/dashboard-view';
@@ -74,7 +75,8 @@ const ALL = 'all';
 
 const PAGE_SIZES = [5, 10, 20] as const;
 
-const TYPE_ICON: Record<FarmActivityType, IconType> = {
+/** Ícono de cada tipo de actividad (también lo usa la actividad reciente del Resumen). */
+export const TYPE_ICON: Record<FarmActivityType, IconType> = {
   Sowing: MdOutlineGrass,
   Spraying: MdOutlineWaterDrop,
   Fertilization: MdOutlineScience,
@@ -82,13 +84,15 @@ const TYPE_ICON: Record<FarmActivityType, IconType> = {
   Tillage: MdOutlineLandscape,
   Monitoring: MdOutlineVisibility,
   Visit: MdOutlineDirectionsCar,
+  Task: MdOutlineAssignment,
   Other: MdOutlineMoreHoriz,
 };
 
-/** Estado en pill clara: gris al inicio, naranja en proceso y verde al terminar. */
-const STATUS_BADGE: Record<FarmActivityStatus, 'secondary' | 'warning' | 'success'> = {
+/** Estado en pill clara: naranja lo pendiente, gris al inicio y en proceso, verde al terminar. */
+export const STATUS_BADGE: Record<FarmActivityStatus, 'secondary' | 'warning' | 'success'> = {
+  Planned: 'warning',
   Started: 'secondary',
-  InProgress: 'warning',
+  InProgress: 'secondary',
   Completed: 'success',
 };
 
@@ -96,6 +100,7 @@ const STATUS_BADGE: Record<FarmActivityStatus, 'secondary' | 'warning' | 'succes
 const NEXT_STEP: Partial<
   Record<FarmActivityStatus, { status: FarmActivityStatus; label: string }>
 > = {
+  Planned: { status: 'Started', label: 'Empezar' },
   Started: { status: 'InProgress', label: 'Empezar' },
   InProgress: { status: 'Completed', label: 'Finalizar' },
 };
@@ -108,11 +113,16 @@ interface ActivityTableProps {
   /** Cambio de estado de varias actividades a la vez, desde la barra de la selección. */
   onChangeStatusMany: (activities: FarmActivity[], status: FarmActivityStatus) => Promise<void>;
   emptyAction?: ReactNode;
+  /** Lotes del campo: con ellos aparece el filtro por lote (solapa Actividades). */
+  lots?: { id: string; name: string }[];
+  /** Cuántas hay de cada estado en las pastillas: solo cuando `activities` es el total y no un recorte. */
+  showCounts?: boolean;
+  defaultPageSize?: (typeof PAGE_SIZES)[number];
 }
 
 /**
- * Actividad reciente del campo (la tabla "Needs your attention" de la referencia Careflow), dentro de la pestaña de la
- * card de detalle: filtro por estado en pastillas y búsqueda arriba, y la tabla con actividad, fecha, lote,
+ * Actividades del campo (la tabla "Needs your attention" de la referencia Careflow), en la solapa Actividades: filtro
+ * por estado en pastillas, por lote y búsqueda arriba, y la tabla con actividad, fecha, lote,
  * responsable y estado. Quien puede editar una actividad la pasa al paso siguiente con el botón de la fila, a otro
  * estado desde "⋯", o elige varias con las casillas y las pasa juntas desde la barra flotante. Abajo, las filas por
  * página y la paginación.
@@ -123,16 +133,21 @@ export default function ActivityTable({
   onChangeStatus,
   onChangeStatusMany,
   emptyAction,
+  lots,
+  showCounts = false,
+  defaultPageSize = 5,
 }: ActivityTableProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<string>(ALL);
+  const [lotId, setLotId] = useState<string>(ALL);
   const [newestFirst, setNewestFirst] = useState(true);
-  const [pageSize, setPageSize] = useState<number>(5);
+  const [pageSize, setPageSize] = useState<number>(defaultPageSize);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkPending, setBulkPending] = useState(false);
 
-  const rows = useMemo(() => {
+  // Todo menos el estado: sobre esto se cuentan las pastillas y después se filtra por estado.
+  const matching = useMemo(() => {
     const text = query.trim().toLowerCase();
     const direction = newestFirst ? 1 : -1;
     return [...activities]
@@ -140,7 +155,7 @@ export default function ActivityTable({
         (a, b) =>
           (b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)) * direction
       )
-      .filter((activity) => status === ALL || activity.status === status)
+      .filter((activity) => lotId === ALL || activity.lot?.id === lotId)
       .filter(
         (activity) =>
           !text ||
@@ -151,7 +166,15 @@ export default function ActivityTable({
             activity.author.name,
           ].some((value) => value.toLowerCase().includes(text))
       );
-  }, [activities, query, status, newestFirst]);
+  }, [activities, query, lotId, newestFirst]);
+
+  const rows = useMemo(
+    () => matching.filter((activity) => status === ALL || activity.status === status),
+    [matching, status]
+  );
+
+  const countOf = (option: string) =>
+    option === ALL ? matching.length : matching.filter((a) => a.status === option).length;
 
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pageCount);
@@ -160,7 +183,7 @@ export default function ActivityTable({
   const lastRow = Math.min(currentPage * pageSize, rows.length);
 
   // Al buscar, filtrar o cambiar las filas por página se vuelve a la primera.
-  useEffect(() => setPage(1), [query, status, pageSize]);
+  useEffect(() => setPage(1), [query, status, lotId, pageSize]);
 
   // La selección vive sobre las actividades que existen: si una desaparece o deja de ser editable, sale.
   useEffect(() => {
@@ -270,20 +293,35 @@ export default function ActivityTable({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ToggleGroup
-          aria-label="Filtrar por estado"
-          value={[status]}
-          onValueChange={(next) => setStatus((next[0] as string | undefined) ?? ALL)}
-        >
-          <ToggleGroupItem value={ALL} size="sm">
-            Todas
-          </ToggleGroupItem>
-          {ACTIVITY_STATUS_OPTIONS.map((option) => (
-            <ToggleGroupItem key={option} value={option} size="sm">
-              {ACTIVITY_STATUS_LABEL[option]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <div className="flex flex-wrap items-center gap-3">
+          <ToggleGroup
+            aria-label="Filtrar por estado"
+            value={[status]}
+            onValueChange={(next) => setStatus((next[0] as string | undefined) ?? ALL)}
+          >
+            {[ALL, ...ACTIVITY_STATUS_OPTIONS].map((option) => (
+              <ToggleGroupItem key={option} value={option} size="sm">
+                {option === ALL ? 'Todas' : ACTIVITY_STATUS_LABEL[option as FarmActivityStatus]}
+                {showCounts && <span className="tabular-nums">{countOf(option)}</span>}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          {lots && lots.length > 0 && (
+            <NativeSelect
+              size="sm"
+              value={lotId}
+              onChange={(event) => setLotId(event.target.value)}
+              aria-label="Filtrar por lote"
+            >
+              <NativeSelectOption value={ALL}>Todos los lotes</NativeSelectOption>
+              {lots.map((lot) => (
+                <NativeSelectOption key={lot.id} value={lot.id}>
+                  {lot.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          )}
+        </div>
         <div className="w-full sm:w-56">
           <SearchInput
             value={query}
@@ -422,9 +460,7 @@ export default function ActivityTable({
                     <TableCell>
                       <span className="text-foreground block">{activity.author.name}</span>
                       <span className="text-caption text-muted-foreground block">
-                        {activity.author.role
-                          ? professionalRoleLabel(activity.author.role)
-                          : 'Productor'}
+                        {authorRoleLabel(activity.author.role)}
                       </span>
                     </TableCell>
                     <TableCell>

@@ -10,6 +10,18 @@ public interface IManageLotsUseCase
     /// <summary>El productor dueño o el agrónomo del equipo crean un lote, dibujado en el mapa o con sus hectáreas.</summary>
     Task<LotResponse> CreateAsync(Guid farmId, LotRequest request, string firebaseUid, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// El productor dueño o el agrónomo del equipo crean varios lotes de una vez (por ejemplo, desde un KMZ/KML): todos o
+    /// ninguno.
+    /// </summary>
+    Task<IReadOnlyList<LotResponse>> ImportAsync(Guid farmId, ImportLotsRequest request, string firebaseUid, CancellationToken cancellationToken = default);
+
+    /// <summary>El productor dueño divide un lote en dos lotes nuevos; el original queda inactivo con su historial.</summary>
+    Task<IReadOnlyList<LotResponse>> SplitAsync(Guid farmId, Guid lotId, SplitLotRequest request, string firebaseUid, CancellationToken cancellationToken = default);
+
+    /// <summary>El productor dueño unifica dos o más lotes vecinos en uno nuevo; los originales quedan inactivos.</summary>
+    Task<LotResponse> MergeAsync(Guid farmId, MergeLotsRequest request, string firebaseUid, CancellationToken cancellationToken = default);
+
     /// <summary>El productor dueño o el agrónomo del equipo corrigen el nombre, las hectáreas o la forma de un lote.</summary>
     Task<LotResponse> UpdateAsync(Guid farmId, Guid lotId, LotRequest request, string firebaseUid, CancellationToken cancellationToken = default);
 

@@ -25,6 +25,9 @@ public class LotResponse
 
     public DateTime? BoundaryEditedAt { get; set; }
 
+    /// <summary>Etiquetas del lote, por nombre.</summary>
+    public List<LotTagResponse> Tags { get; set; } = new();
+
     /// <summary>Última labor de campo del lote en la campaña. Solo en el tablero.</summary>
     public LotLastLaborResponse? LastLabor { get; set; }
 }

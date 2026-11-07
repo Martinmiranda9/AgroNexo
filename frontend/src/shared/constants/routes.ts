@@ -14,5 +14,33 @@ export const NEW_FARM_ROUTE = `${ROUTES.farms}?nuevo=1`;
 /** Tablero de un campo. */
 export const farmRoute = (farmId: string): string => `${ROUTES.farms}/${farmId}`;
 
+/** Solapas del espacio de un campo: el Resumen es `/farms/[id]` y las demás cuelgan de ahí. */
+export type FarmSection = 'summary' | 'workOrders' | 'lots' | 'plan' | 'team';
+
+const FARM_SECTION_PATH: Record<FarmSection, string> = {
+  summary: '',
+  workOrders: '/work-orders',
+  lots: '/lots',
+  plan: '/plan',
+  team: '/team',
+};
+
+/** Una solapa del campo; con campaña, la mantiene elegida al cambiar de solapa. */
+export const farmSectionRoute = (
+  farmId: string,
+  section: FarmSection,
+  campaignId?: string | null
+): string =>
+  `${farmRoute(farmId)}${FARM_SECTION_PATH[section]}${
+    campaignId ? `?campaign=${encodeURIComponent(campaignId)}` : ''
+  }`;
+
+/** Link de solo lectura de una orden para el contratista, sin cuenta. */
+export const publicWorkOrderRoute = (token: string): string => `/o/${encodeURIComponent(token)}`;
+
+/** PDF de una orden ("Descargar orden"), servido por el route handler con el token de la sesión. */
+export const workOrderPdfRoute = (farmId: string, orderId: string): string =>
+  `/api/farms/${farmId}/work-orders/${orderId}/pdf`;
+
 /** Perfil público de un profesional. */
 export const professionalRoute = (publicId: number): string => `/professionals/${publicId}`;

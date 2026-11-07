@@ -23,6 +23,9 @@ public class FarmDashboardResponse
 
     public List<LotResponse> Lots { get; set; } = new();
 
+    /// <summary>Etiquetas de lotes del campo, por nombre (para filtrar la lista de lotes y asignarlas).</summary>
+    public List<LotTagResponse> LotTags { get; set; } = new();
+
     /// <summary>
     /// Quien mira puede crear lotes y dibujar o corregir su forma: el productor dueño o el ingeniero agrónomo del equipo,
     /// con el campo sin archivar.

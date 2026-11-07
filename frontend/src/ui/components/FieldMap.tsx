@@ -17,6 +17,11 @@ export interface MapShape {
   id: string;
   label: string;
   points: MapPoint[];
+  /**
+   * `selected`: elegida (se pinta como el dibujo), por ejemplo los lotes a unificar o los polígonos a importar.
+   * `muted`: descartada, punteada. Sin tono, como cualquier lote de referencia.
+   */
+  tone?: 'selected' | 'muted';
 }
 
 const fieldMapVariants = cva('border-border z-0 w-full overflow-hidden rounded-xl border', {
@@ -73,6 +78,14 @@ const PERIMETER_STYLE: L.PathOptions = {
 const SHAPE_STYLE: L.PathOptions = {
   className: 'stroke-sage-100 fill-sage-100/15',
   weight: 2,
+  opacity: 1,
+  fillOpacity: 1,
+  interactive: false,
+};
+const MUTED_STYLE: L.PathOptions = {
+  className: 'stroke-sage-300 fill-sage-300/10',
+  weight: 1.5,
+  dashArray: '5 4',
   opacity: 1,
   fillOpacity: 1,
   interactive: false,
@@ -188,7 +201,13 @@ export function FieldMap({
       L.polygon(perimeter.map(toLatLng), PERIMETER_STYLE).addTo(layer);
     for (const shape of shapes ?? []) {
       if (shape.points.length < 3) continue;
-      L.polygon(shape.points.map(toLatLng), shape.id === highlightId ? DRAFT_STYLE : SHAPE_STYLE)
+      const style =
+        shape.id === highlightId || shape.tone === 'selected'
+          ? DRAFT_STYLE
+          : shape.tone === 'muted'
+            ? MUTED_STYLE
+            : SHAPE_STYLE;
+      L.polygon(shape.points.map(toLatLng), style)
         .bindTooltip(shape.label, { permanent: true, direction: 'center', className: LABEL_CLASS })
         .addTo(layer);
     }

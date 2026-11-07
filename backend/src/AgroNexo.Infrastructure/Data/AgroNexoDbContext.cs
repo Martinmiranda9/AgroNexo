@@ -37,7 +37,11 @@ public class AgroNexoDbContext : DbContext
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<Lot> Lots => Set<Lot>();
     public DbSet<LotCrop> LotCrops => Set<LotCrop>();
+    public DbSet<LotTag> LotTags => Set<LotTag>();
     public DbSet<FarmActivity> FarmActivities => Set<FarmActivity>();
+    public DbSet<FarmActivityInput> FarmActivityInputs => Set<FarmActivityInput>();
+    public DbSet<FarmActivityStatusChange> FarmActivityStatusChanges => Set<FarmActivityStatusChange>();
+    public DbSet<WorkOrderShareToken> WorkOrderShareTokens => Set<WorkOrderShareToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

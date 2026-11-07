@@ -18,13 +18,19 @@ public class LotCropConfiguration : IEntityTypeConfiguration<LotCrop>
         builder.Property(c => c.LotId).IsRequired();
         builder.Property(c => c.CampaignId).IsRequired();
         builder.Property(c => c.Crop).IsRequired().HasConversion<int>();
+        builder.Property(c => c.Sequence).IsRequired().HasConversion<int>();
+        builder.Property(c => c.Variety).HasMaxLength(LotCrop.VarietyMaxLength);
+        builder.Property(c => c.SeedingRate).HasPrecision(12, 2);
+        builder.Property(c => c.SeedingRateUnit).HasConversion<int?>();
+        builder.Property(c => c.PlannedHectares).IsRequired().HasPrecision(12, 2);
+        builder.Property(c => c.PlannedSowingDate);
         builder.Property(c => c.SowingDate);
         builder.Property(c => c.ExpectedHarvestDate);
         builder.Property(c => c.CreatedAt).IsRequired();
         builder.Property(c => c.UpdatedAt);
 
-        // El mismo cultivo no se repite en un lote y campaña (sí trigo y soja de segunda).
-        builder.HasIndex(c => new { c.LotId, c.CampaignId, c.Crop }).IsUnique();
+        // Uno de primera y uno de segunda por lote y campaña: lo valida el lote (los cultivos viejos se ordenaron al migrar).
+        builder.HasIndex(c => new { c.LotId, c.CampaignId });
         builder.HasIndex(c => c.CampaignId);
 
         builder.HasOne<Campaign>()

@@ -14,5 +14,8 @@ public enum FarmActivityType
 
     /// <summary>Labranza: arado, rastra, cincel.</summary>
     Tillage = 6,
+
+    /// <summary>Tarea del equipo que no es agronómica (un vencimiento, un contrato): sin insumos ni hectáreas.</summary>
+    Task = 7,
     Other = 99
 }

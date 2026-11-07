@@ -21,6 +21,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
     private readonly IGetWorkspacesUseCase _getWorkspacesUseCase;
     private readonly ICampaignRepository _campaignRepository;
     private readonly ILotRepository _lotRepository;
+    private readonly ILotTagRepository _lotTagRepository;
     private readonly IFarmActivityRepository _farmActivityRepository;
     private readonly IFarmActivityResponseFactory _activityResponseFactory;
     private readonly ILotAuthorDirectory _lotAuthorDirectory;
@@ -31,6 +32,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
         IGetWorkspacesUseCase getWorkspacesUseCase,
         ICampaignRepository campaignRepository,
         ILotRepository lotRepository,
+        ILotTagRepository lotTagRepository,
         IFarmActivityRepository farmActivityRepository,
         IFarmActivityResponseFactory activityResponseFactory,
         ILotAuthorDirectory lotAuthorDirectory,
@@ -40,6 +42,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
         _getWorkspacesUseCase = getWorkspacesUseCase;
         _campaignRepository = campaignRepository;
         _lotRepository = lotRepository;
+        _lotTagRepository = lotTagRepository;
         _farmActivityRepository = farmActivityRepository;
         _activityResponseFactory = activityResponseFactory;
         _lotAuthorDirectory = lotAuthorDirectory;
@@ -57,6 +60,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
 
         var lots = await _lotRepository.GetByFarmAsync(farmId, cancellationToken);
         var lotAuthors = await _lotAuthorDirectory.LoadAsync(lots, access, cancellationToken);
+        var lotTags = await _lotTagRepository.GetByFarmAsync(farmId, cancellationToken);
         var plantings = selected == null
             ? new List<(Lot Lot, LotCrop Crop)>()
             : lots.SelectMany(l => l.CropsIn(selected.Id).Select(c => (Lot: l, Crop: c))).ToList();
@@ -66,7 +70,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
             : (await _farmActivityRepository.GetFieldLaborsAsync(farmId, selected.Id, cancellationToken)).ToList();
 
         var (recentItems, _) = await _farmActivityRepository.GetPagedAsync(
-            farmId, selected?.Id, null, null, 1, RecentActivitiesCount, cancellationToken);
+            farmId, new FarmActivityQuery(selected?.Id), access.Viewer, 1, RecentActivitiesCount, cancellationToken);
 
         return new FarmDashboardResponse
         {
@@ -81,7 +85,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
                 LotCount = lots.Count,
                 LotHectares = lots.Sum(l => l.Hectares),
                 CropCount = plantings.Select(p => p.Crop.Crop).Distinct().Count(),
-                OpenActivities = await _farmActivityRepository.CountOpenAsync(farmId, selected?.Id, cancellationToken)
+                OpenActivities = await _farmActivityRepository.CountOpenAsync(farmId, selected?.Id, access.Viewer, cancellationToken)
             },
             CropSurfaces = plantings
                 .GroupBy(p => p.Crop.Crop)
@@ -94,6 +98,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
                 .OrderByDescending(s => s.Hectares)
                 .ToList(),
             Lots = lots.Select(l => WithLastLabor(FarmPlanningMapper.ToResponse(l, today, lotAuthors, selected?.Id ?? Guid.Empty), labors)).ToList(),
+            LotTags = lotTags.Select(FarmPlanningMapper.ToResponse).ToList(),
             CanEditLots = access.CanEditLots && !access.Farm.IsArchived,
             LaborProgress = selected == null ? new List<LaborProgressResponse>() : BuildLaborProgress(lots, plantings, labors),
             Timeline = selected == null ? null : BuildTimeline(selected, plantings, today),
@@ -223,7 +228,7 @@ public class GetFarmDashboardUseCase : IGetFarmDashboardUseCase
     {
         var from = today.AddDays(-(WeekDays - 1));
         var sinceUtc = _clock.GetUtcNow().UtcDateTime.AddDays(-WeekDays);
-        var touched = await _farmActivityRepository.GetTouchedSinceAsync(access.Farm.Id, sinceUtc, cancellationToken);
+        var touched = await _farmActivityRepository.GetTouchedSinceAsync(access.Farm.Id, sinceUtc, access.Viewer, cancellationToken);
 
         var completed = touched
             .Where(a => a.CompletedAt.HasValue && a.CompletedAt >= sinceUtc)

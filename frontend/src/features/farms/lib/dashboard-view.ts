@@ -6,6 +6,11 @@ import type {
   IsoDate,
 } from '@/core/models/farm-dashboard.model';
 import { cropLabel as catalogCropLabel } from '@/shared/constants/need-labels';
+import { professionalRoleLabel } from '@/shared/constants/roles';
+
+/** Quién cargó una actividad: el rol del profesional o, sin rol, el productor dueño. */
+export const authorRoleLabel = (role: string | null): string =>
+  role ? professionalRoleLabel(role) : 'Productor';
 
 /** "Soja"; los cultivos del backend coinciden con los ids del catálogo en minúscula. */
 export const cropLabel = (crop: CropType): string =>
@@ -31,30 +36,12 @@ export const ACTIVITY_TYPE_LABEL: Record<FarmActivityType, string> = {
   Tillage: 'Labranza',
   Monitoring: 'Monitoreo',
   Visit: 'Visita',
+  Task: 'Tarea',
   Other: 'Otra',
 };
 
-/** Tipos en el orden del selector: primero las labores sobre la superficie, después el resto. */
-export const ACTIVITY_TYPE_OPTIONS: FarmActivityType[] = [
-  'Sowing',
-  'Spraying',
-  'Fertilization',
-  'Harvest',
-  'Tillage',
-  'Monitoring',
-  'Visit',
-  'Other',
-];
-
-/** Labores que cuentan para el avance (trabajan la superficie del lote). */
-export const isFieldLabor = (type: FarmActivityType): boolean =>
-  type === 'Sowing' ||
-  type === 'Spraying' ||
-  type === 'Fertilization' ||
-  type === 'Harvest' ||
-  type === 'Tillage';
-
 export const ACTIVITY_STATUS_LABEL: Record<FarmActivityStatus, string> = {
+  Planned: 'Pendiente',
   Started: 'Inicio',
   InProgress: 'En proceso',
   Completed: 'Finalizado',
@@ -85,10 +72,6 @@ export const formatFullDate = (iso: IsoDate): string =>
   `${formatDay(iso)} ${parseIsoDate(iso).getFullYear()}`;
 
 const MONTH_NAME = new Intl.DateTimeFormat('es-AR', { month: 'long' });
-
-/** "23 de octubre 2026": la fecha de hoy junto al saludo del tablero. */
-export const formatLongDate = (date: Date): string =>
-  `${date.getDate()} de ${MONTH_NAME.format(date)} ${date.getFullYear()}`;
 
 /** "marzo de 2026": desde cuándo está el campo en AgroNexo. */
 export const formatMonthYear = (isoDateTime: string): string => {
@@ -125,9 +108,6 @@ export function todayIso(): IsoDate {
   const now = new Date(Date.now() - 3 * 3_600_000);
   return now.toISOString().slice(0, 10);
 }
-
-/** Hoy en Argentina como "23 de octubre 2026" (el servidor puede estar en otra zona horaria). */
-export const todayLongLabel = (): string => formatLongDate(parseIsoDate(todayIso()));
 
 /**
  * Campaña sugerida para hoy: arranca el 1 de julio (fina y gruesa en el mismo ciclo) y termina el 30 de junio

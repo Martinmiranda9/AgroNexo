@@ -9,6 +9,9 @@ public interface IFarmMemberRepository
 {
     Task<FarmMember?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    /// <summary>Participaciones por id, activas o no (para mostrar a los responsables de las órdenes).</summary>
+    Task<IReadOnlyList<FarmMember>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
+
     /// <summary>Participación activa del profesional en el campo, si la hay.</summary>
     Task<FarmMember?> GetActiveAsync(Guid farmId, Guid professionalId, CancellationToken cancellationToken = default);
 

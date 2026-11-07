@@ -48,6 +48,8 @@ interface FormShellProps {
   validate?: () => boolean;
   /** Lo que va al costado de los campos en pantalla completa (el mapa). */
   aside?: ReactNode;
+  /** Una acción más del pie, a la izquierda de Cancelar (por ejemplo, sacar lo que se está editando). */
+  secondaryAction?: ReactNode;
   children: ReactNode;
 }
 
@@ -61,6 +63,7 @@ export function FormShell({
   onSubmit,
   validate,
   aside,
+  secondaryAction,
   children,
 }: FormShellProps) {
   const [pending, setPending] = useState(false);
@@ -108,6 +111,7 @@ export function FormShell({
       )}
 
       <DrawerFooter className={DRAWER_FOOTER}>
+        {secondaryAction && <div className="sm:mr-auto">{secondaryAction}</div>}
         <Button type="button" variant="outline" size="lg" onClick={onClose} disabled={pending}>
           Cancelar
         </Button>

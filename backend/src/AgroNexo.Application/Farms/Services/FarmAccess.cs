@@ -1,5 +1,6 @@
 using AgroNexo.Domain.Entities;
 using AgroNexo.Domain.Enums;
+using AgroNexo.Domain.Interfaces;
 
 namespace AgroNexo.Application.Farms.Services;
 
@@ -29,5 +30,30 @@ public sealed class FarmAccess
     public bool IsOwner => Owner != null;
 
     /// <summary>Crea lotes y dibuja o corrige su forma: el productor dueño o el ingeniero agrónomo del equipo.</summary>
-    public bool CanEditLots => IsOwner || Professional?.Role == ProfessionalRole.Agronomist;
+    public bool CanEditLots => IsOwnerOrAgronomist;
+
+    /// <summary>
+    /// Carga y corrige el plan de la campaña: el productor dueño o el ingeniero agrónomo del equipo. Cambiar el cultivo
+    /// de un lote ya sembrado sigue siendo solo del productor.
+    /// </summary>
+    public bool CanEditCampaignPlan => IsOwnerOrAgronomist;
+
+    /// <summary>
+    /// Crea órdenes agronómicas (con responsable, fecha planificada o insumos): el productor dueño o el ingeniero
+    /// agrónomo del equipo. Las tareas del equipo y los registros sueltos los crea cualquiera.
+    /// </summary>
+    public bool CanCreateWorkOrders => IsOwnerOrAgronomist;
+
+    private bool IsOwnerOrAgronomist => IsOwner || Professional?.Role == ProfessionalRole.Agronomist;
+
+    /// <summary>Quién mira, para filtrar las tareas privadas ajenas.</summary>
+    public ActivityViewer Viewer => new(IsOwner, Professional?.Id, Membership?.Id);
+
+    /// <summary>La corrige o la borra: el productor dueño o quien la registró.</summary>
+    public bool CanEdit(FarmActivity activity) => IsOwner || activity.IsAuthoredBy(Professional?.Id);
+
+    /// <summary>Le cambia el estado: el productor dueño, quien la registró o su responsable del equipo.</summary>
+    public bool CanChangeStatus(FarmActivity activity) => CanEdit(activity) || activity.IsAssignedTo(Membership?.Id);
+
+    public bool CanSee(FarmActivity activity) => activity.IsVisibleTo(IsOwner, Professional?.Id, Membership?.Id);
 }
