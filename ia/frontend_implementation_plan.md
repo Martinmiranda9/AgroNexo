@@ -92,6 +92,20 @@ frontend/src/
 | Login / onboarding | Columna blanca + panel `pine` |
 | Sidebar | Blanco, texto `sage-600`; hover `field-100` + `field-800`; activo `pine` + blanco |
 
+**Logo** (brand kit: https://claude.ai/artifact/LGJyduhxx9TTa2h6p2XKaT). Isotipo «Brote» (dos hojas que nacen de un tallo) y nombre «AgroNexo» por separado, **siempre sin fondo ni contenedor**. El nombre es texto en Inter: «Agro» 700 + «Nexo» 500, tracking −3 %; nunca imagen. El color depende de la superficie donde se apoya, con la misma `variant` en las dos piezas:
+
+| Superficie | `variant` | Isotipo | Nombre |
+|:---|:---|:---|:---|
+| Claro: blanco, `sage-50` | `light` | Tallo y hoja derecha `field-700`, hoja izquierda `field-500` | `pine` |
+| Oscuro: `pine` | `dark` | Tallo y hoja derecha blancos, hoja izquierda `field-400` | Blanco |
+| Verde campo (`field-300…700`) o foto | `inverse` | Todo blanco | Blanco |
+| Una tinta: PDF, sellos, impresión | `monochrome` | Todo `pine` | `pine` |
+
+- En código: `BrandLogo` (isotipo + nombre, enlaza al inicio), `BrandMark` (isotipo) y `BrandWordmark` (nombre), de `ui/components/`. Archivos sueltos del isotipo en `public/brand/` (`agronexo-isotipo-claro|oscuro|blanco|pine.svg`); favicon en `app/icon.svg` (claro, y oscuro si el navegador está en modo oscuro).
+- Proporción 1:1, sin estirar, rotar, recortar ni cambiar colores. Área libre alrededor: un cuarto del alto del isotipo; entre isotipo y nombre, 8 px cada 36 px de isotipo.
+- Mínimos: isotipo 16 px; logo horizontal con isotipo de 24 px. Más chico, solo el isotipo (favicon, sidebar colapsado).
+- La única pieza con fondo es el ícono de app instalable, que recorta el sistema operativo.
+
 **Tipografía y forma:** Inter (`next/font/google`, itálica real) para todo; `text-figure` (números tabulares) en cifras; Geist Mono solo en `font-mono` (IDs, teléfonos); nunca serif. Escala: `text-caption` 12 · `body-sm` 14 · `body` 16 · `body-lg` 18 · `heading-sm` 20 · `heading-md` 24 · `heading-lg` 30 · `heading-xl` 36. `--radius` 1rem, botones y badges pill, cards `rounded-2xl`, sombras suaves de Cashmere teñidas de pine; nunca sombras duras.
 
 ## UI Kit
@@ -118,7 +132,7 @@ frontend/src/
 **Catálogo (`ui/components/`)**
 
 - **Cashmere:** `Button` (pill; `default`/`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`; tamaños `xs`–`lg` e `icon-*`; `asChild`/`render`; `loading`) · `IconButton` (`surface`: blanco con borde, para la barra de arriba) · `Badge` + `BadgeDot` (`success`, `warning`, `destructive`, `inverse`…) · `StatusIndicator` · `Input`, `Textarea`, `NativeSelect`, `Combobox` (con `allowCustomValue` para texto libre con sugerencias) + `Command` (cmdk), `InputGroup`, `PasswordInput`, `NumberInput`, `EmailField`, `InlineValidation`, `SearchInput`, `CommandSearch`, `AiAgentInput` · `Field` y familia · `Checkbox` (con `indeterminate`)/`CheckboxCard`, `RadioGroup`/`RadioCard` · `Toggle`, `ToggleGroup`, `SegmentedControl`, `Tabs` · `Card` (+ `CardAction`), `StatCard` (`unit`, `action`, `change`; tono `brand` = dato clave en pine) · `SectionHeader` (`as`) · `Alert` · `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Collapsible`, `Tooltip` · `Toast` (`toast.success()`/`toast.error()`) · `Sidebar` y familia · `Avatar` (+ `InitialsAvatar`; `shape` circular o cuadrado, tamaños hasta `xl`) · `Item`, `Empty`, `Table`, `Skeleton`, `Spinner`, `Separator`, `Kbd`, `Label` · `Progress` (`thin`/`default`/`thick`) · `Breadcrumb` · `Pagination` (+ `PaginationButton`, `pageWindow`) · `Chart` (shadcn, para recharts 3). Recetas compartidas en `_shared.ts`.
-- **Propios de AgroNexo:** `StatStrip` (tira de métricas) · `FieldShape` (miniatura del perímetro de un campo, solo la silueta) · `ProfileCover` (portada de perfil con el degradado de cada profesión, tokens `--cover-*`) · `LocationFields` (país → provincia → ciudad, carga con `next/dynamic`) · `SelectionBar` (barra flotante de acciones sobre lo elegido) · `AppLayoutSkeleton` (feature `app-shell`) · `ChoiceGroup` · `IconContainer` · `PhoneInput` · `VerificationBanner`, `NeedBriefCard`, `ContactCard` · `BrandLogo`, `BrandMark`, `BrandGlow`, `GoogleButton` · `ThoughtLine`, `hairline/HairlineFigure`.
+- **Propios de AgroNexo:** `StatStrip` (tira de métricas) · `FieldShape` (miniatura del perímetro de un campo, solo la silueta) · `ProfileCover` (portada de perfil con el degradado de cada profesión, tokens `--cover-*`) · `LocationFields` (país → provincia → ciudad, carga con `next/dynamic`) · `SelectionBar` (barra flotante de acciones sobre lo elegido) · `AppLayoutSkeleton` (feature `app-shell`) · `ChoiceGroup` · `IconContainer` · `PhoneInput` · `VerificationBanner`, `NeedBriefCard`, `ContactCard` · `BrandLogo`, `BrandMark`, `BrandWordmark` (logo, ver Identidad visual), `BrandGlow`, `GoogleButton` · `ThoughtLine`, `hairline/HairlineFigure`.
 
 **Checklist de cierre** (una pantalla que no lo pasa no está terminada, aunque funcione):
 

@@ -106,10 +106,10 @@ export default function AgroNexoAuthModal({ error }: { error?: string }) {
           <div className="mb-8 flex flex-col items-center text-center">
             <Link
               href="/"
-              className="mb-6 block h-14 w-14 rounded-xl shadow-2xs"
+              className="mb-6 block h-14 w-14 rounded-xl"
               aria-label="AgroNexo — Inicio"
             >
-              <BrandMark variant="light" tile className="h-full w-full" />
+              <BrandMark variant="light" className="h-full w-full" />
             </Link>
             <h1 className="text-heading-lg tracking-heading">{copy.title}</h1>
             <p className="text-body-sm text-muted-foreground mt-2">{copy.subtitle}</p>

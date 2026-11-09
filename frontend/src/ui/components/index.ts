@@ -32,6 +32,7 @@ export { NativeSelect, NativeSelectOption, NativeSelectOptGroup } from './Native
 export { default as ChoiceGroup } from './ChoiceGroup';
 export { default as BrandLogo } from './BrandLogo';
 export { default as BrandMark } from './BrandMark';
+export { default as BrandWordmark } from './BrandWordmark';
 export {
   Card,
   CardHeader,

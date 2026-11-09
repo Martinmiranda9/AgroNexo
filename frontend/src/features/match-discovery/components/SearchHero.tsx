@@ -54,7 +54,7 @@ export default function SearchHero({ firstName, value, onChange, onSubmit }: Sea
       className="flex min-h-[calc(100dvh-5.5rem)] flex-col items-center"
     >
       <div className="flex w-full flex-1 flex-col items-center justify-center py-10 text-center">
-        <BrandMark tile width={56} height={56} />
+        <BrandMark width={56} height={56} />
 
         <h1 id="search-hero-title" className="text-display text-foreground mt-6">
           {greeting}

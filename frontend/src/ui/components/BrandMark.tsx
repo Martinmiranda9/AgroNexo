@@ -1,63 +1,54 @@
 import type { SVGProps } from 'react';
+import { cn } from '@/shared/utils/cn';
 
 /**
- * Isotipo AgroNexo (Figma «Agronexo. Branding logos», viewBox 200×200).
+ * Isotipo AgroNexo «Brote»: dos hojas que nacen de un tallo, siempre sin fondo ni contenedor.
  * `variant` indica la superficie donde se apoya, no el color del logo:
- *  - light: fondo claro/beige  → trazo pine #00311E, punto dorado.
- *  - dark: fondo verde/oscuro  → trazo crema #FEF7E5, punto verde claro.
- *  - monochrome: una sola tinta pine #00311E (impresión, sellos, un color).
- * Con `tile` se dibuja dentro del cuadrado redondeado: en superficie clara usa
- * el tile pine (crema sobre pine); en superficie oscura, el tile crema.
+ *  - light: fondo claro (blanco, sage-50) → tallo y hoja derecha field-700, hoja izquierda field-500.
+ *  - dark: fondo pine u oscuro → tallo y hoja derecha blancos, hoja izquierda field-400.
+ *  - monochrome: una sola tinta pine (impresión, sellos, un color).
+ *  - inverse: una sola tinta blanca (sobre verde campo field-700 o sobre fotos).
  */
-export type BrandMarkVariant = 'light' | 'dark' | 'monochrome';
+export type BrandMarkVariant = 'light' | 'dark' | 'monochrome' | 'inverse';
 
 interface BrandMarkProps extends Omit<SVGProps<SVGSVGElement>, 'viewBox' | 'children'> {
   variant?: BrandMarkVariant;
-  tile?: boolean;
 }
 
-const PINE = '#00311E';
-const CREAM = '#FEF7E5';
+type Palette = { stem: string; leafLeft: string; leafRight: string };
 
-type Palette = { tile: string; dot: string; stem: string; leafL: string; leafR: string };
-
-const MARK: Record<BrandMarkVariant, Palette> = {
-  light: { tile: 'none', dot: '#978A56', stem: PINE, leafL: PINE, leafR: PINE },
-  dark: { tile: 'none', dot: '#99A474', stem: CREAM, leafL: CREAM, leafR: CREAM },
-  monochrome: { tile: 'none', dot: PINE, stem: PINE, leafL: PINE, leafR: PINE },
-};
-
-const TILE: Record<BrandMarkVariant, Palette> = {
-  light: { tile: PINE, dot: '#978A56', stem: CREAM, leafL: CREAM, leafR: CREAM },
-  dark: { tile: '#FFF3D5', dot: '#978A56', stem: PINE, leafL: PINE, leafR: '#4D694E' },
-  monochrome: { tile: PINE, dot: CREAM, stem: CREAM, leafL: CREAM, leafR: CREAM },
+const PALETTE: Record<BrandMarkVariant, Palette> = {
+  light: { stem: 'stroke-field-700', leafLeft: 'fill-field-500', leafRight: 'fill-field-700' },
+  dark: { stem: 'stroke-white', leafLeft: 'fill-field-400', leafRight: 'fill-white' },
+  monochrome: { stem: 'stroke-pine', leafLeft: 'fill-pine', leafRight: 'fill-pine' },
+  inverse: { stem: 'stroke-white', leafLeft: 'fill-white', leafRight: 'fill-white' },
 };
 
 export default function BrandMark({
   variant = 'light',
-  tile = false,
   role,
   'aria-label': ariaLabel,
+  className,
   ...props
 }: BrandMarkProps) {
-  const p = (tile ? TILE : MARK)[variant];
+  const p = PALETTE[variant];
   const decorative = !ariaLabel;
 
   return (
     <svg
-      viewBox="0 0 200 200"
+      viewBox="0 0 100 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role={decorative ? undefined : (role ?? 'img')}
       aria-label={ariaLabel}
       aria-hidden={decorative || undefined}
+      data-brand-mark={variant}
+      className={cn('shrink-0', className)}
       {...props}
     >
-      {tile && <rect width="200" height="200" rx="40" fill={p.tile} />}
-      <circle cx="100" cy="48" r="13" fill={p.dot} />
-      <path d="M100 70V155" stroke={p.stem} strokeWidth="9" strokeLinecap="round" />
-      <path d="M100 110C75 105 62 88 60 65C85 68 100 85 100 110Z" fill={p.leafL} />
-      <path d="M100 110C125 105 138 88 140 65C115 68 100 85 100 110Z" fill={p.leafR} />
+      <path d="M50 92V52" className={p.stem} strokeWidth="7" strokeLinecap="round" />
+      <path d="M50 58C46 36 30 24 10 26C10 46 26 60 50 58Z" className={p.leafLeft} />
+      <path d="M50 50C54 28 70 14 92 14C92 38 76 52 50 50Z" className={p.leafRight} />
     </svg>
   );
 }

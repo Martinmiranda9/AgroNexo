@@ -34,7 +34,7 @@ La UI de AgroNexo se construye con el sistema de diseño **Cashmere** de Better 
 Los componentes de Cashmere pueden usar Tailwind por dentro; páginas, features y layouts no suman clases utilitarias nuevas: el estilo sale de los componentes y de los tokens/variables CSS. Se usan las variantes `-base` (Base UI) cuando existen, Radix solo donde no; los íconos de Cashmere (`@iconify/react`) se reemplazan por `react-icons/md`; los tamaños son los de Cashmere, responsivos. **Ante un conflicto, Cashmere gana a shadcn y a Tailwind.**
 
 **Jerarquía de decisión ante conflictos:**
-1. **Identidad de AgroNexo**: paleta v4 "verde campo" y sus combinaciones. La tipografía es la de Cashmere (Inter). No se negocia.
+1. **Identidad de AgroNexo**: paleta v4 "verde campo", logo «Brote» sin fondo (isotipo y nombre por separado, color según la superficie; reglas en [`frontend_implementation_plan.md`](frontend_implementation_plan.md) § Identidad visual) y sus combinaciones. La tipografía es la de Cashmere (Inter). No se negocia.
 2. **Componentes Cashmere**: estructura, comportamiento, formas, espaciados y variantes.
 3. **[`frontend_implementation_plan.md`](frontend_implementation_plan.md)** (incluidos shadcn y Tailwind): si contradice a Cashmere en lo que hace al componente, gana Cashmere.
 

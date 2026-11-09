@@ -38,10 +38,10 @@ export default function ForgotPasswordForm() {
     <div className="flex w-full max-w-[380px] flex-col items-center text-center">
       <Link
         href="/"
-        className="mb-6 block h-14 w-14 rounded-xl shadow-2xs"
+        className="mb-6 block h-14 w-14 rounded-xl"
         aria-label="AgroNexo — Inicio"
       >
-        <BrandMark variant="light" tile className="h-full w-full" />
+        <BrandMark variant="light" className="h-full w-full" />
       </Link>
       <h1 className="text-heading-lg tracking-heading">Restablecer contraseña</h1>
       <p className="text-body-sm text-muted-foreground mt-2">
