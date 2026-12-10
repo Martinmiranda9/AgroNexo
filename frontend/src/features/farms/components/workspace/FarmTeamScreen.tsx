@@ -57,7 +57,7 @@ export default function FarmTeamScreen({ dashboard, toolbar }: FarmTeamScreenPro
           : undefined
       }
     >
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card className="flex min-w-0 flex-col gap-3 p-4">
           <h2 className="text-body text-foreground font-semibold">Equipo del campo</h2>
           <TeamList

@@ -129,7 +129,7 @@ export default function LotsTable({
 
   if (lots.length === 0) {
     return (
-      <Empty className="border-border rounded-xl border border-dashed">
+      <Empty className="border-border rounded-lg border border-dashed">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <MdOutlineGridOn aria-hidden />
@@ -213,7 +213,7 @@ export default function LotsTable({
       )}
 
       {!emptyFilter && (
-        <div className="border-border max-h-[22rem] overflow-auto rounded-xl border max-md:hidden">
+        <div className="border-border max-h-[22rem] overflow-auto rounded-lg border max-md:hidden">
           <Table density="compact">
             <TableHeader className="bg-surface-sunken">
               <TableRow className="hover:bg-transparent">

@@ -54,7 +54,7 @@ export default function TeamList({
         {action}
       </div>
 
-      <ItemGroup className="max-h-[22rem] overflow-auto p-0.5">
+      <ItemGroup className="grid max-h-[22rem] overflow-auto p-0.5 sm:grid-cols-2 xl:grid-cols-3">
         <Item size="sm">
           <ItemMedia>
             <InitialsAvatar initials={initialsFromName(producerName)} size="sm" tone="solid" />

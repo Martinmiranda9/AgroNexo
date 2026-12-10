@@ -89,7 +89,7 @@ export default function PlanTable({ plan, onEdit, onPlanLot, orderHref }: PlanTa
 
   return (
     <>
-      <div className="border-border hidden overflow-x-auto rounded-xl border md:block">
+      <div className="border-border hidden overflow-x-auto rounded-lg border md:block">
         <Table density="compact">
           <TableHeader className="bg-surface-sunken">
             <TableRow className="hover:bg-transparent">

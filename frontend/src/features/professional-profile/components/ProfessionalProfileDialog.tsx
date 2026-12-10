@@ -53,7 +53,7 @@ export default function ProfessionalProfileDialog({
             <DialogTitle id={titleId} className="sr-only">
               Perfil de {name}
             </DialogTitle>
-            <Skeleton className="h-28 w-full rounded-xl sm:h-32" />
+            <Skeleton className="h-28 w-full rounded-lg sm:h-32" />
             <Skeleton className="h-6 w-48" />
             <Skeleton className="h-4 w-72" />
             <Skeleton className="h-24 w-full rounded-2xl" />

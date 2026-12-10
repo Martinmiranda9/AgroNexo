@@ -37,7 +37,7 @@ const buttonVariants = cva(
         ghost: 'bg-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground',
         // Blanco con borde fino y sombra suave sobre el lienzo (como el `surface` de IconButton): sugerencias y atajos.
         surface:
-          'bg-card text-foreground border border-border [box-shadow:var(--shadow-s)] hover:bg-field-50 hover:border-field-200',
+          'bg-card text-foreground border border-border [box-shadow:var(--shadow-s)] hover:bg-accent hover:border-foreground/20',
         destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/20',
         // Sobre superficies pine (card destacada, barra de selección): tinte claro con hairline, como el Badge `inverse`.
         inverse:

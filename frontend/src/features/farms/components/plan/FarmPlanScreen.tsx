@@ -42,7 +42,7 @@ import PlanTable from './PlanTable';
 // El gráfico (recharts) se carga solo cuando se abre el calendario.
 const PlanCalendar = dynamic(() => import('./PlanCalendar'), {
   ssr: false,
-  loading: () => <Skeleton className="h-80 w-full rounded-xl" />,
+  loading: () => <Skeleton className="h-80 w-full rounded-lg" />,
 });
 
 /** Sin campañas todavía: el productor la crea desde acá; el resto espera a que la cree. */

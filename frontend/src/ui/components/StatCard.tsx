@@ -18,13 +18,13 @@ type StatCardTone = 'card' | 'tile' | 'brand';
 
 const TONES: Record<StatCardTone, { root: string; label: string; muted: string; icon: string }> = {
   card: {
-    root: 'bg-card text-card-foreground [box-shadow:var(--shadow-s)] hover:[box-shadow:var(--shadow-m)]',
+    root: 'rounded-2xl bg-card text-card-foreground [box-shadow:var(--shadow-s)] hover:[box-shadow:var(--shadow-m)]',
     label: 'text-muted-foreground',
     muted: 'text-muted-foreground',
     icon: 'bg-muted text-primary rounded-lg [box-shadow:var(--shadow-s)]',
   },
   tile: {
-    root: 'bg-surface-sunken text-card-foreground',
+    root: 'rounded-lg bg-surface-sunken text-card-foreground',
     label: 'text-muted-foreground',
     muted: 'text-muted-foreground',
     icon: 'bg-card text-foreground border-border rounded-full border',

@@ -183,7 +183,7 @@ export default function WorkOrdersAgenda({ activities, workspace, onOpen }: Work
                 key={day}
                 aria-label={`${weekdayLabel(day)} ${Number(day.slice(8))}${items.length ? `, ${items.length} para hacer` : ''}`}
                 className={cn(
-                  'border-border flex flex-col gap-2 rounded-xl border p-2',
+                  'border-border flex flex-col gap-2 rounded-lg border p-2',
                   day === today ? 'bg-field-50' : 'bg-surface-sunken',
                   outside && 'opacity-60'
                 )}

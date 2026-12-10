@@ -6,7 +6,7 @@ import { cn } from '@/shared/utils/cn';
 
 /*
  * Cashmere TabsSubtle (registro `cashmere/tabs-subtle`): pestañas con una raya debajo que se desliza hasta la
- * elegida. AgroNexo: la raya es verde campo (`primary`, la barra actual), el texto activo pine; tamaños de
+ * elegida. AgroNexo: la raya y el texto activo son pine (lo activo es pine, igual que las solapas del campo); tamaños de
  * Cashmere (14px) y `idPrefix` (el mismo en las pestañas y en sus paneles) para unirlos con `aria-controls`.
  */
 
@@ -89,7 +89,7 @@ function TabsSubtleItem({ value, icon, className, children, ...props }: TabsSubt
       {isSelected && (
         <motion.span
           layoutId={layoutId}
-          className="bg-primary absolute inset-x-0 -bottom-px h-0.5 rounded-full"
+          className="bg-foreground absolute inset-x-0 -bottom-px h-0.5 rounded-full"
           transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
         />
       )}

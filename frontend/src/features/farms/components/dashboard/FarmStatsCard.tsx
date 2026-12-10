@@ -6,13 +6,12 @@ import {
 } from 'react-icons/md';
 import type { FarmDashboard } from '@/core/models/farm-dashboard.model';
 import { Badge } from '@/ui/components/Badge';
-import { Card } from '@/ui/components/Card';
 import { StatCard } from '@/ui/components/StatCard';
 import { cropLabel, numberLabel } from '../../lib/dashboard-view';
 
 /**
- * Las cuatro cifras del campo en una card con casillas (las dos cards chicas de la referencia Careflow, en una grilla
- * de 2 × 2): superficie, cultivos, actividades en curso y equipo, con su dato de apoyo real debajo.
+ * Las cuatro cifras del campo, cada una en su card y en una sola fila (la fila de cifras de la referencia FixTrack; en
+ * celular, 2 × 2): superficie, cultivos, actividades en curso y equipo, con su dato de apoyo real debajo.
  */
 export default function FarmStatsCard({ dashboard }: { dashboard: FarmDashboard }) {
   const { kpis, cropSurfaces, weeklySummary } = dashboard;
@@ -21,11 +20,10 @@ export default function FarmStatsCard({ dashboard }: { dashboard: FarmDashboard 
   const { activitiesCreated, activitiesCompleted, newMembers } = weeklySummary;
 
   return (
-    <Card className="grid min-w-0 grid-cols-2 gap-2 p-2">
+    <div className="grid min-w-0 grid-cols-2 gap-4 lg:grid-cols-4">
       <StatCard
-        tone="tile"
         density="compact"
-        className="p-3"
+        className="p-4"
         label={
           <>
             <span className="sm:hidden">Superficie</span>
@@ -53,9 +51,8 @@ export default function FarmStatsCard({ dashboard }: { dashboard: FarmDashboard 
         }
       />
       <StatCard
-        tone="tile"
         density="compact"
-        className="p-3"
+        className="p-4"
         label="Cultivos"
         value={kpis.cropCount}
         icon={<MdOutlineSpa aria-hidden />}
@@ -76,9 +73,8 @@ export default function FarmStatsCard({ dashboard }: { dashboard: FarmDashboard 
         }
       />
       <StatCard
-        tone="tile"
         density="compact"
-        className="p-3"
+        className="p-4"
         label="En curso"
         value={kpis.openActivities}
         icon={<MdOutlineTaskAlt aria-hidden />}
@@ -101,9 +97,8 @@ export default function FarmStatsCard({ dashboard }: { dashboard: FarmDashboard 
         }
       />
       <StatCard
-        tone="tile"
         density="compact"
-        className="p-3"
+        className="p-4"
         label="Equipo"
         value={kpis.teamSize}
         unit={kpis.teamSize === 1 ? 'profesional' : 'profesionales'}
@@ -125,6 +120,6 @@ export default function FarmStatsCard({ dashboard }: { dashboard: FarmDashboard 
           )
         }
       />
-    </Card>
+    </div>
   );
 }

@@ -163,7 +163,7 @@ export default function PublicWorkOrderScreen({
                   <FieldShape
                     points={order.lotBoundaryCoordinates}
                     label={`Contorno de ${order.lotName}`}
-                    className="bg-surface-sunken h-36 w-full rounded-xl p-2"
+                    className="bg-surface-sunken h-36 w-full rounded-lg p-2"
                   />
                 )}
                 <div className="text-body-sm flex justify-between">

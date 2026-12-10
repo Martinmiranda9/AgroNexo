@@ -30,6 +30,7 @@ export default function FarmCard({ workspace: w, onInvite }: FarmCardProps) {
   const archived = w.archivedAt !== null;
   const isOwner = w.viewerRole === 'Owner';
   const faces = w.members.slice(0, MAX_FACES);
+  const hasShape = hasFieldShape(w.locationCoordinates);
 
   return (
     <Card
@@ -38,11 +39,13 @@ export default function FarmCard({ workspace: w, onInvite }: FarmCardProps) {
     >
       <div
         className={cn(
-          'border-border flex h-20 shrink-0 items-center justify-center border-b',
+          'border-border flex shrink-0 items-center justify-center border-b',
+          // Sin perímetro, la franja se achica: no hay silueta que mostrar.
+          hasShape ? 'h-20' : 'h-11',
           archived ? 'bg-muted' : 'bg-background'
         )}
       >
-        {hasFieldShape(w.locationCoordinates) ? (
+        {hasShape ? (
           <FieldShape
             points={w.locationCoordinates ?? []}
             tone={archived ? 'muted' : 'brand'}

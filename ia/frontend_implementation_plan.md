@@ -78,7 +78,7 @@ frontend/src/
 | Estados | `success` (`status-green` / ink `#166534`) · `warning` (`status-orange` / ink `#9a3412`) · `destructive` (`status-red`) | Aceptada / pendiente / rechazada y errores |
 | Otros | `secondary` = pine 8 % · `muted`, `accent` = `sage-100` · `pop-*` (azul y violeta van a neutro) · `chart-1…5` · `sidebar-*` | |
 
-**Marca vs. estado:** la marca va **siempre sólida** (botón, barra); los estados van **siempre en pill clara** (tinte 10 % + texto ink + `BadgeDot` o ícono). Nunca un pill con verde de marca; lo activo en chips y toggles es pine, no verde campo.
+**Marca vs. estado:** la marca va **siempre sólida** (botón, barra); los estados van **siempre en pill clara** (tinte 10 % + texto ink + punto; el `Badge` lo pone solo en `success`, `warning` y `destructive` si no trae `BadgeDot` o ícono). Los datos neutros van en `secondary`, sin relleno. Nunca un pill con verde de marca; lo activo en chips y toggles es pine, no verde campo.
 
 **Combinaciones válidas**
 
@@ -87,8 +87,9 @@ frontend/src/
 | Botón primario (`variant="default"`) | `primary`, hover `primary-hover`, texto blanco |
 | Botón outline / ghost / destructive | Transparente con borde `border` · transparente · `destructive/10` con texto `destructive`; texto `pine` en los dos primeros |
 | Input | Fondo blanco, texto `pine`, borde `input-border`; foco `ring` + halo |
-| Selección activa (chip, toggle, radio, checkbox, paso) | `pine` con texto `sage-50`; inactivo `secondary` u outline |
-| Card / página | Card blanca con `border` · página en `sage-50` con texto `pine` / `sage-600` |
+| Selección activa (chip, toggle, pestaña de `Tabs`, radio, checkbox, paso) | Pastilla `pine` con texto `sage-50`; inactivo `secondary` u outline. Las solapas que cambian de sección llevan raya `pine` abajo |
+| Hover | Neutro salvia (`accent`) en el contenido; el tinte verde queda solo en el sidebar y la barra de arriba |
+| Card / página | Card blanca con filo fino `sage-300` (sale de `--shadow-sm`, sin `border`) · página en `sage-50` con texto `pine` / `sage-600` |
 | Login / onboarding | Columna blanca + panel `pine` |
 | Sidebar | Blanco, texto `sage-600`; hover `field-100` + `field-800`; activo `pine` + blanco |
 
@@ -106,7 +107,7 @@ frontend/src/
 - Mínimos: isotipo 16 px; logo horizontal con isotipo de 24 px. Más chico, solo el isotipo (favicon, sidebar colapsado).
 - La única pieza con fondo es el ícono de app instalable, que recorta el sistema operativo.
 
-**Tipografía y forma:** Inter (`next/font/google`, itálica real) para todo; `text-figure` (números tabulares) en cifras; Geist Mono solo en `font-mono` (IDs, teléfonos); nunca serif. Escala: `text-caption` 12 · `body-sm` 14 · `body` 16 · `body-lg` 18 · `heading-sm` 20 · `heading-md` 24 · `heading-lg` 30 · `heading-xl` 36. `--radius` 1rem, botones y badges pill, cards `rounded-2xl`, sombras suaves de Cashmere teñidas de pine; nunca sombras duras.
+**Tipografía y forma:** Inter (`next/font/google`, itálica real) para todo; `text-figure` (números tabulares) en cifras; Geist Mono solo en `font-mono` (IDs, teléfonos); nunca serif. Escala: `text-caption` 12 · `body-sm` 14 · `body` 16 · `body-lg` 18 · `heading-sm` 20 · `heading-md` 24 · `heading-lg` 30 · `heading-xl` 36. `--radius` 1rem, botones y badges pill, cards `rounded-2xl` (28 px), bloques dentro de una card (tablas, vacíos, bloques hundidos) y campos `rounded-lg` (16 px), sombras suaves de Cashmere teñidas de pine; nunca sombras duras.
 
 ## UI Kit
 

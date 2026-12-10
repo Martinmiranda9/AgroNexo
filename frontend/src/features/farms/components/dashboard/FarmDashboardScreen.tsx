@@ -84,32 +84,29 @@ export default function FarmDashboardScreen({
       toolbar={toolbar}
       primaryAction={primaryAction}
     >
-      <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
+      <FarmStatsCard dashboard={dashboard} />
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <CampaignHeroCard dashboard={dashboard} />
-        <FarmStatsCard dashboard={dashboard} />
+        <LaborProgressCard
+          laborProgress={dashboard.laborProgress}
+          plannedLabel={dashboard.cropSurfaces.length > 0 ? 'con cultivo' : 'en lotes'}
+        />
+        <CropSurfaceCard dashboard={dashboard} onAddCrop={onAddCrop} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-        <RecentActivityCard
-          activities={dashboard.recentActivities}
-          allHref={farmSectionRoute(workspace.farmId, 'workOrders', searchParams.get('campaign'))}
-          emptyAction={
-            !archived && (
-              <Button type="button" variant="outline" onClick={primaryAction.onClick}>
-                {primaryAction.icon}
-                {createsOrders ? 'Crear la primera orden' : 'Crear la primera tarea'}
-              </Button>
-            )
-          }
-        />
-        <div className="flex min-w-0 flex-col gap-4">
-          <CropSurfaceCard dashboard={dashboard} onAddCrop={onAddCrop} />
-          <LaborProgressCard
-            laborProgress={dashboard.laborProgress}
-            plannedLabel={dashboard.cropSurfaces.length > 0 ? 'con cultivo' : 'en lotes'}
-          />
-        </div>
-      </div>
+      <RecentActivityCard
+        activities={dashboard.recentActivities}
+        allHref={farmSectionRoute(workspace.farmId, 'workOrders', searchParams.get('campaign'))}
+        emptyAction={
+          !archived && (
+            <Button type="button" variant="outline" onClick={primaryAction.onClick}>
+              {primaryAction.icon}
+              {createsOrders ? 'Crear la primera orden' : 'Crear la primera tarea'}
+            </Button>
+          )
+        }
+      />
 
       {createsOrders && (
         <WorkOrderDrawer

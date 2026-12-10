@@ -76,7 +76,7 @@ export default function RecentActivityCard({
       </div>
 
       {shown.length === 0 ? (
-        <Empty className="border-border rounded-xl border border-dashed">
+        <Empty className="border-border rounded-lg border border-dashed">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <MdOutlineEventNote aria-hidden />
@@ -118,7 +118,7 @@ export default function RecentActivityCard({
             })}
           </ul>
 
-          <div className="border-border overflow-x-auto rounded-xl border max-md:hidden">
+          <div className="border-border overflow-x-auto rounded-lg border max-md:hidden">
             <Table density="compact">
               <TableHeader className="bg-surface-sunken">
                 <TableRow className="hover:bg-transparent">

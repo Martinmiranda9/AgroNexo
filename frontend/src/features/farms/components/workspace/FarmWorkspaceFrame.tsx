@@ -126,6 +126,7 @@ export default function FarmWorkspaceFrame({
           as="h1"
           eyebrow={greeting}
           eyebrowTone="muted"
+          className="sm:items-center"
           title={workspace.name}
           titleAside={
             <CampaignSelect
