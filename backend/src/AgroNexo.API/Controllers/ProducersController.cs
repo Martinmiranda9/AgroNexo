@@ -12,10 +12,14 @@ namespace AgroNexo.API.Controllers;
 public class ProducersController : ApiControllerBase
 {
     private readonly IGetProducerProfileUseCase _getProducerProfileUseCase;
+    private readonly IUpdateProducerProfileUseCase _updateProducerProfileUseCase;
 
-    public ProducersController(IGetProducerProfileUseCase getProducerProfileUseCase)
+    public ProducersController(
+        IGetProducerProfileUseCase getProducerProfileUseCase,
+        IUpdateProducerProfileUseCase updateProducerProfileUseCase)
     {
         _getProducerProfileUseCase = getProducerProfileUseCase;
+        _updateProducerProfileUseCase = updateProducerProfileUseCase;
     }
 
     /// <summary>
@@ -54,5 +58,36 @@ public class ProducersController : ApiControllerBase
         }
 
         return Ok(profile);
+    }
+
+    /// <summary>
+    /// Completa o corrige el perfil del productor autenticado: los datos que el registro ya no pide
+    /// (WhatsApp, documento, superficie, qué profesionales busca) y que se piden cuando hacen falta.
+    /// </summary>
+    [HttpPut("me")]
+    [Authorize(Policy = "IsProducer")]
+    [ProducesResponseType(typeof(ProducerProfileResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateMyProfile(
+        [FromBody] UpdateProducerProfileRequest request,
+        CancellationToken cancellationToken)
+    {
+        var firebaseUid = CurrentFirebaseUid;
+        if (string.IsNullOrWhiteSpace(firebaseUid))
+        {
+            return Unauthorized(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "No autorizado",
+                Detail = "No se pudo obtener el identificador de usuario del token.",
+                Instance = HttpContext.Request.Path
+            });
+        }
+
+        var updatedProfile = await _updateProducerProfileUseCase.ExecuteAsync(firebaseUid, request, cancellationToken);
+        return Ok(updatedProfile);
     }
 }
