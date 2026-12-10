@@ -13,9 +13,21 @@ export interface WelcomeContentProps {
   firstName?: string;
   publicId: string;
   roleLabel: string;
+  /** Adónde sigue. Siempre `/auth/continue`: la pantalla real la decide `homeRouteFor` según el rol. */
+  continueHref: string;
+  /** Lo que va a encontrar del otro lado, nombrado como lo que es para su rol. */
+  continueLabel: string;
+  nextStepText: string;
 }
 
-export default function WelcomeContent({ firstName, publicId, roleLabel }: WelcomeContentProps) {
+export default function WelcomeContent({
+  firstName,
+  publicId,
+  roleLabel,
+  continueHref,
+  continueLabel,
+  nextStepText,
+}: WelcomeContentProps) {
   return (
     <main className="bg-sage-50 flex min-h-[100dvh] w-full items-center justify-center px-6">
       <div className="w-full max-w-md">
@@ -70,9 +82,7 @@ export default function WelcomeContent({ firstName, publicId, roleLabel }: Welco
             <Alert variant="success">
               <MdOutlineCheckCircle />
               <AlertTitle>Cuenta creada con éxito</AlertTitle>
-              <AlertDescription>
-                Entrá a tu panel para empezar a conectarte con profesionales.
-              </AlertDescription>
+              <AlertDescription>{nextStepText}</AlertDescription>
             </Alert>
           </motion.div>
 
@@ -101,8 +111,7 @@ export default function WelcomeContent({ firstName, publicId, roleLabel }: Welco
               </div>
               <Separator className="mt-1" />
               <p className="text-body-sm text-muted-foreground">
-                Podés completar tu perfil, agregar tus campos y conectarte con profesionales desde
-                tu panel.
+                Guardá tu ID: es con lo que te identificamos dentro de AgroNexo.
               </p>
             </Card>
           </motion.div>
@@ -115,12 +124,12 @@ export default function WelcomeContent({ firstName, publicId, roleLabel }: Welco
             className="mt-8 flex w-full flex-col gap-3"
           >
             <Button
-              render={<Link href="/dashboard" />}
+              render={<Link href={continueHref} />}
               nativeButton={false}
               size="lg"
               className="w-full"
             >
-              Ir a mi panel
+              {continueLabel}
               <MdArrowForward data-icon="inline-end" size={16} aria-hidden />
             </Button>
           </motion.div>

@@ -5,25 +5,18 @@ import { AUTH_CONTINUE_PATH } from '@/core/auth/config';
 import { getSessionUser } from '@/core/auth/server';
 
 export const metadata: Metadata = {
-  title: 'Iniciar Sesión | AgroNexo',
+  title: 'Iniciar sesión',
   description: 'Conectá con productores y profesionales del campo.',
 };
 
 export const dynamic = 'force-dynamic';
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
+export default async function LoginPage() {
   // Quien ya tiene sesión no necesita ver el login: se lo manda a donde corresponda.
   if (await getSessionUser()) redirect(AUTH_CONTINUE_PATH);
-
-  const { error } = await searchParams;
-
   return (
     <main className="bg-sage-50 text-foreground selection:bg-pine/10 selection:text-foreground min-h-[100dvh] w-full antialiased">
-      <AgroNexoAuthModal error={error} />
+      <AgroNexoAuthModal />
     </main>
   );
 }

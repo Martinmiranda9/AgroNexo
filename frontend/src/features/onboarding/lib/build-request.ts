@@ -1,5 +1,10 @@
 import { USER_TYPE } from '@/core/models/identity.model';
-import type { HectaresRange, ProducerType, RegisterUserRequest, SearchableRole } from '@/core/models/identity.model';
+import type {
+  HectaresRange,
+  ProducerType,
+  RegisterUserRequest,
+  SearchableRole,
+} from '@/core/models/identity.model';
 import type { CoverageScope } from '@/shared/constants/coverage';
 import { buildCoveragePolygon, findPlaceCenter } from '@/shared/utils/geo';
 import { coversByRadius, PROFESSIONAL_ROLE } from '../config/flows';
@@ -10,12 +15,16 @@ import { parseMulti } from './values';
 const clean = (value?: string) => value?.trim() || undefined;
 
 /** Convierte los valores del formulario en el body de POST /api/v1/identity/register. */
-export async function buildRegisterRequest(kind: RegistrationKind, v: FormValues): Promise<RegisterUserRequest> {
+export async function buildRegisterRequest(
+  kind: RegistrationKind,
+  v: FormValues
+): Promise<RegisterUserRequest> {
   const base = {
     firstName: v.firstName.trim(),
     lastName: v.lastName.trim(),
     documentNumber: clean(v.documentNumber),
-    phoneNumber: normalizePhone(v.phoneNumber),
+    // El WhatsApp ya no se pide en el registro: va vacío hasta que el usuario lo carga en su perfil.
+    phoneNumber: v.phoneNumber ? normalizePhone(v.phoneNumber) : undefined,
     email: clean(v.email),
     // El productor los usa como ubicación; el profesional, como el lugar desde el que trabaja (perfil público).
     country: clean(v.country),
@@ -45,7 +54,8 @@ export async function buildRegisterRequest(kind: RegistrationKind, v: FormValues
 
   // Los remotos no tienen polígono: atienden todo el país o las provincias que marcaron.
   if (!coversByRadius(kind)) {
-    const coverageScope: CoverageScope = v.coverageScope === 'Provinces' ? 'Provinces' : 'Nationwide';
+    const coverageScope: CoverageScope =
+      v.coverageScope === 'Provinces' ? 'Provinces' : 'Nationwide';
     return {
       ...professional,
       coverageScope,

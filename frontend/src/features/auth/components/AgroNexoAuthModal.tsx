@@ -41,10 +41,6 @@ const loginSchema = z.object({
 });
 type LoginValues = z.infer<typeof loginSchema>;
 
-const ERROR_MESSAGES: Record<string, string> = {
-  auth_not_configured: 'El acceso todavía no está configurado en este entorno.',
-};
-
 /**
  * El correo controlado vive en su propio componente: cada tecla re-renderiza solo este campo y no toda la pantalla
  * (con el panel de marca incluido), que es lo que pasaba con `useController` en la raíz del formulario.
@@ -60,7 +56,7 @@ function LoginEmailField({ control, error }: { control: Control<LoginValues>; er
  * Inicio de sesión (el registro vive en /onboarding). Google y correo+contraseña van directo contra
  * Firebase con el SDK de cliente: sin redirección a una pantalla ajena, el formulario es el nuestro.
  */
-export default function AgroNexoAuthModal({ error }: { error?: string }) {
+export default function AgroNexoAuthModal() {
   const passwordId = useId();
   const {
     register,
@@ -71,11 +67,6 @@ export default function AgroNexoAuthModal({ error }: { error?: string }) {
   const [formError, setFormError] = useState<string>();
   const [googleLoading, setGoogleLoading] = useState(false);
   const copy = COPY;
-  const errorMessage =
-    formError ??
-    (error
-      ? (ERROR_MESSAGES[error] ?? 'Ocurrió un error al ingresar. Probá de nuevo.')
-      : undefined);
 
   const handleGoogle = async () => {
     setGoogleLoading(true);
@@ -115,10 +106,10 @@ export default function AgroNexoAuthModal({ error }: { error?: string }) {
             <p className="text-body-sm text-muted-foreground mt-2">{copy.subtitle}</p>
           </div>
 
-          {errorMessage && (
+          {formError && (
             <Alert variant="destructive" className="mb-4 text-left">
               <MdErrorOutline aria-hidden />
-              <AlertDescription className="text-destructive">{errorMessage}</AlertDescription>
+              <AlertDescription className="text-destructive">{formError}</AlertDescription>
             </Alert>
           )}
 

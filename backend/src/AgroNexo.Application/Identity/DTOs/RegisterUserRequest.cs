@@ -25,10 +25,12 @@ public class RegisterUserRequest
     [StringLength(50, ErrorMessage = "El número de documento no puede superar los 50 caracteres.")]
     public string? DocumentNumber { get; set; }
 
-    /// <summary>WhatsApp en formato internacional (E.164).</summary>
-    [Required(ErrorMessage = "El WhatsApp es obligatorio.")]
+    /// <summary>
+    /// WhatsApp en formato internacional (E.164). Opcional en el registro: se pide cuando hace falta
+    /// (al conectar con alguien), no para entrar. Informado, tiene que respetar el formato.
+    /// </summary>
     [RegularExpression(PhoneNumberRules.Pattern, ErrorMessage = PhoneNumberRules.ErrorMessage)]
-    public string PhoneNumber { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
 
     /// <summary>Correo del usuario, informado por el frontend (sesión de Google u onboarding). No se valida contra el token.</summary>
     [EmailAddress(ErrorMessage = "Ingresá un correo válido.")]
@@ -56,7 +58,10 @@ public class RegisterUserRequest
     // Professional-specific attributes (ignored when UserType == Producer)
     public ProfessionalRole? Role { get; set; }
 
-    /// <summary>Matrícula profesional (solo el número). Obligatoria para Agronomist, Accountant y Lawyer.</summary>
+    /// <summary>
+    /// Matrícula profesional (solo el número). Opcional en el registro; se exige al completar el perfil,
+    /// que es cuando el profesional pasa a ser visible para los productores.
+    /// </summary>
     [StringLength(50, ErrorMessage = "La matrícula no puede superar los 50 caracteres.")]
     public string? LicenseNumber { get; set; }
 

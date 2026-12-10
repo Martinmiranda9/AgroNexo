@@ -184,26 +184,52 @@ public class RegisterUserUseCaseTests
     };
 
     [Fact]
-    public async Task RegisterUser_AgronomistWithoutLicense_ThrowsDomainValidationException()
+    public async Task RegisterUser_AgronomistWithoutLicense_Succeeds()
     {
         SetupHappyRepos("auth0|nolic");
 
-        Func<Task> act = async () => await _useCase.ExecuteAsync(ProfessionalRequest(ProfessionalRole.Agronomist, null), "auth0|nolic");
+        var response = await _useCase.ExecuteAsync(ProfessionalRequest(ProfessionalRole.Agronomist, null), "auth0|nolic");
 
-        await act.Should().ThrowAsync<DomainValidationException>().WithMessage("*matrícula*");
-        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        // La matrícula pasó a pedirse al completar el perfil, no para entrar.
+        response.LicenseNumber.Should().BeNull();
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]
     [InlineData(ProfessionalRole.Accountant)]
     [InlineData(ProfessionalRole.Lawyer)]
-    public async Task RegisterUser_LicensedRolesWithoutLicense_Throw(ProfessionalRole role)
+    public async Task RegisterUser_LicensedRolesWithoutLicense_Succeed(ProfessionalRole role)
     {
         SetupHappyRepos("auth0|nolic2");
 
-        Func<Task> act = async () => await _useCase.ExecuteAsync(ProfessionalRequest(role, "  "), "auth0|nolic2");
+        var response = await _useCase.ExecuteAsync(ProfessionalRequest(role, "  "), "auth0|nolic2");
 
-        await act.Should().ThrowAsync<DomainValidationException>();
+        response.Role.Should().Be(role.ToString());
+    }
+
+    [Fact]
+    public async Task RegisterUser_WithoutProvince_ThrowsDomainValidationException()
+    {
+        SetupHappyRepos("auth0|noprov");
+        var request = ProfessionalRequest(ProfessionalRole.Agronomist, "27512");
+        request.Province = null;
+
+        Func<Task> act = async () => await _useCase.ExecuteAsync(request, "auth0|noprov");
+
+        // La provincia es lo único de la ubicación que el match necesita desde el primer día.
+        await act.Should().ThrowAsync<DomainValidationException>().WithMessage("*provincia*");
+    }
+
+    [Fact]
+    public async Task RegisterUser_WithoutCity_Succeeds()
+    {
+        SetupHappyRepos("auth0|nocity");
+        var request = ProfessionalRequest(ProfessionalRole.Agronomist, "27512");
+        request.City = null;
+
+        var response = await _useCase.ExecuteAsync(request, "auth0|nocity");
+
+        response.City.Should().BeNull();
     }
 
     [Theory]
@@ -232,6 +258,24 @@ public class RegisterUserUseCaseTests
     }
 
     [Fact]
+    public async Task RegisterUser_WithoutPhone_Succeeds()
+    {
+        SetupHappyRepos("auth0|nophone");
+        var request = new RegisterUserRequest
+        {
+            UserType = UserType.Producer,
+            FirstName = "Carlos",
+            LastName = "Perez"
+        };
+
+        var response = await _useCase.ExecuteAsync(request, "auth0|nophone");
+
+        // El WhatsApp se pide cuando hace falta (al conectar), no para entrar.
+        response.PhoneNumber.Should().BeEmpty();
+        _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task RegisterUser_ProducerLookingForOther_ThrowsDomainValidationException()
     {
         SetupHappyRepos("auth0|badlook");
@@ -250,7 +294,6 @@ public class RegisterUserUseCaseTests
     }
 
     [Theory]
-    [InlineData("")]
     [InlineData("3511234567")]
     [InlineData("+0123456789")]
     public async Task RegisterUser_InvalidPhone_ThrowsDomainValidationException(string phone)

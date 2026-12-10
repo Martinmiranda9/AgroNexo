@@ -1,89 +1,61 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Registro completo de cada tipo de usuario: llena el wizard real del frontend
- * y verifica que el backend responda 201 Created. Requiere la API en :5000.
+ * Registro completo de cada tipo de usuario: llena el wizard real del frontend y verifica que el backend
+ * responda 201 Created. Requiere la API levantada y el frontend sin Firebase configurado (camino de
+ * desarrollo con token de prueba): con Firebase activo el primer paso es "Creá tu cuenta" y hace falta
+ * una cuenta real, que estos tests no crean.
+ *
+ * Desde el recorte del registro, el wizard pide solo nombre, apellido y ubicación: documento, WhatsApp,
+ * actividad, superficie, matrícula y especialidad se completan después desde el perfil.
  */
 
-const personal = (n: number) => ({
-  firstName: 'Test',
-  lastName: `Usuario${n}`,
-  documentNumber: `2030405${n}0`,
-  phone: `+54 9 351 555 010${n}`,
-});
+const person = (n: number) => ({ firstName: 'Test', lastName: `Usuario${n}` });
 
-async function fillPersonal(page: Page, data: ReturnType<typeof personal>) {
-  await page.getByLabel('Nombre', { exact: true }).fill(data.firstName);
-  await page.getByLabel('Apellido', { exact: true }).fill(data.lastName);
-  await page.getByLabel('DNI o CUIT').fill(data.documentNumber);
-  await page.getByLabel('WhatsApp').fill(data.phone);
-  // La credencial de la derecha refleja el WhatsApp mientras se escribe
-  await expect(page.getByText(data.phone)).toBeVisible();
-  await page.getByRole('button', { name: /Continuar/ }).click();
-}
-
-async function fillProfessional(page: Page, specialty: string, license?: string) {
-  if (license) {
-    await page.getByLabel('Matrícula').fill(license);
-    await expect(page.getByText(`Matrícula ${license}`)).toBeVisible();
-  }
-  await page.getByLabel('Especialidad').fill(specialty);
-  await page.getByLabel('Años de experiencia').fill('8');
-  await page.getByLabel('Productores que podés atender').fill('25');
-  await page.getByRole('button', { name: /Continuar/ }).click();
-
-  await page.getByLabel('Provincia / Región').selectOption({ label: 'Córdoba' });
+async function fillProfile(page: Page, n: number, province: string) {
+  const { firstName, lastName } = person(n);
+  await page.getByLabel('Nombre', { exact: true }).fill(firstName);
+  await page.getByLabel('Apellido', { exact: true }).fill(lastName);
+  await page.getByLabel('Provincia / Región').selectOption({ label: province });
   await page.getByLabel('Ciudad / Localidad').selectOption({ index: 1 });
-  // Solo el agrónomo mide su zona en km; los remotos arrancan en "Todo el país".
-  if (await page.getByLabel('Radio de cobertura').count()) {
-    await page.getByLabel('Radio de cobertura').selectOption('100');
-  }
+
+  // La credencial de la derecha refleja lo que se escribe.
+  await expect(page.getByText(`${firstName} ${lastName}`)).toBeVisible();
 }
 
-const flows: { kind: string; index: number; fill: (page: Page) => Promise<void> }[] = [
-  {
-    kind: 'producer',
-    index: 1,
-    fill: async (page) => {
-      await page.getByLabel('Provincia / Región').selectOption({ label: 'Buenos Aires' });
-      await page.getByLabel('Ciudad / Localidad').selectOption({ index: 1 });
-      await page.getByRole('button', { name: /Continuar/ }).click();
-      await page.getByRole('radio', { name: /Mixto/ }).click();
-      await page.getByLabel('Superficie total').selectOption('From100To500');
-      await page.getByRole('button', { name: /Continuar/ }).click();
-      await page.getByRole('checkbox', { name: 'Abogado' }).click();
-      await page.getByRole('checkbox', { name: 'Contador' }).click();
-      await expect(page.getByText('Busca: Contador, Abogado')).toBeVisible();
-    },
-  },
-  { kind: 'agronomist', index: 2, fill: (page) => fillProfessional(page, 'Nutrición de suelos', 'MP-1234') },
-  { kind: 'accountant', index: 3, fill: (page) => fillProfessional(page, 'Impuestos agropecuarios', 'T123 F45') },
-  { kind: 'lawyer', index: 4, fill: (page) => fillProfessional(page, 'Derecho agrario y contratos', 'Tomo 98 Folio 7') },
-  { kind: 'investor', index: 5, fill: (page) => fillProfessional(page, 'Financiamiento de campañas') },
+const flows = [
+  { kind: 'producer', index: 1, province: 'Buenos Aires', heading: /Dónde está tu campo/ },
+  { kind: 'agronomist', index: 2, province: 'Córdoba', heading: /Desde dónde trabajás/ },
+  { kind: 'accountant', index: 3, province: 'Córdoba', heading: /Desde dónde trabajás/ },
+  { kind: 'lawyer', index: 4, province: 'Santa Fe', heading: /Desde dónde trabajás/ },
+  { kind: 'investor', index: 5, province: 'Santa Fe', heading: /Desde dónde trabajás/ },
 ];
 
 test.describe('Registro por tipo de usuario → POST /api/v1/identity/register', () => {
-  for (const { kind, index, fill } of flows) {
-    test(`${kind} se registra y recibe 201 Created`, async ({ page }) => {
+  for (const { kind, index, province, heading } of flows) {
+    test(`${kind} se registra en un solo paso y recibe 201 Created`, async ({ page }) => {
       await page.goto(`/onboarding?type=${kind}`);
-      await fillPersonal(page, personal(index));
 
-      // Paso de ubicación / perfil según el tipo
-      if (kind !== 'producer') await expect(page.getByRole('heading', { name: 'Tu perfil profesional' })).toBeVisible();
-      else await expect(page.getByRole('heading', { name: /Dónde está tu establecimiento/ })).toBeVisible();
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+      await fillProfile(page, index, province);
 
-      await fill(page);
-
-      const registration = page.waitForResponse((r) => r.url().endsWith('/api/v1/identity/register'));
+      const registration = page.waitForResponse((r) =>
+        r.url().endsWith('/api/v1/identity/register')
+      );
       await page.getByRole('button', { name: 'Crear cuenta' }).click();
       const response = await registration;
 
       const sent = response.request().postDataJSON();
-      const received = await response.json();
-      console.log(`\n[${kind}] status=${response.status()}\n  enviado:  ${JSON.stringify({ ...sent, coverageAreaCoordinates: sent.coverageAreaCoordinates ? `${sent.coverageAreaCoordinates.length} vértices` : undefined })}\n  recibido: ${JSON.stringify(received)}`);
+      console.log(
+        `\n[${kind}] status=${response.status()}\n  enviado: ${JSON.stringify({ ...sent, coverageAreaCoordinates: sent.coverageAreaCoordinates ? `${sent.coverageAreaCoordinates.length} vértices` : undefined })}`
+      );
 
       expect(response.status()).toBe(201);
-      await expect(page).toHaveURL(/\/welcome\?name=Test/, { timeout: 20_000 });
+      // El registro ya no manda WhatsApp ni los datos que se piden después.
+      expect(sent.phoneNumber).toBeUndefined();
+      expect(sent.province).toBe(province);
+
+      await expect(page).toHaveURL(new RegExp(`/welcome/\\d+/${kind}`), { timeout: 20_000 });
     });
   }
 });

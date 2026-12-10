@@ -42,7 +42,10 @@ public class RegisterUserUseCase : IRegisterUserUseCase
         if (string.IsNullOrWhiteSpace(firebaseUid))
             throw new DomainValidationException(nameof(firebaseUid), "El identificador de Firebase es obligatorio.");
 
-        EnsurePhoneNumber(request.PhoneNumber);
+        // El WhatsApp dejó de ser condición para entrar: solo se valida el formato si el usuario lo informó.
+        // Se exige al completar el perfil (ver UpdateProducerProfileUseCase / UpdateProfessionalProfileUseCase).
+        if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
+            EnsurePhoneNumber(request.PhoneNumber);
 
         // Check if user already exists
         var existingProducer = await _producerRepository.GetByFirebaseUidAsync(firebaseUid, cancellationToken);
@@ -91,8 +94,8 @@ public class RegisterUserUseCase : IRegisterUserUseCase
         else if (request.UserType == UserType.Professional)
         {
             var role = request.Role ?? ProfessionalRole.Agronomist;
-            EnsureLicenseNumber(role, request.LicenseNumber);
-            EnsurePlace(request.Province, request.City);
+            // La matrícula tampoco se pide acá: se exige al completar el perfil, antes de recomendarlo.
+            EnsureProvince(request.Province);
             EnsureCoverageScope(role, request.CoverageScope);
             var coveragePolygon = GeometryHelper.CreatePolygon(request.CoverageAreaCoordinates);
 
@@ -172,13 +175,22 @@ public class RegisterUserUseCase : IRegisterUserUseCase
     /// Regla de negocio: la matrícula es obligatoria para Agronomist, Accountant y Lawyer.
     /// </summary>
     /// <summary>
-    /// Provincia y ciudad del profesional: arman su perfil público y su ubicación en el resto de la app, así que se
-    /// exigen siempre, también a quien trabaja a distancia.
+    /// La provincia del profesional es lo único de su ubicación que el match necesita desde el primer día, así que
+    /// se pide en el registro. La ciudad afina la zona y se completa después, en el perfil.
     /// </summary>
-    public static void EnsurePlace(string? province, string? city)
+    public static void EnsureProvince(string? province)
     {
         if (string.IsNullOrWhiteSpace(province))
             throw new DomainValidationException("Province", "La provincia es obligatoria.");
+    }
+
+    /// <summary>
+    /// Provincia y ciudad: se exigen al completar el perfil del profesional, que es cuando pasa a mostrarse
+    /// a los productores y la zona tiene que estar bien dibujada.
+    /// </summary>
+    public static void EnsurePlace(string? province, string? city)
+    {
+        EnsureProvince(province);
         if (string.IsNullOrWhiteSpace(city))
             throw new DomainValidationException("City", "La ciudad es obligatoria.");
     }

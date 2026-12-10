@@ -89,7 +89,7 @@ public class ApiControllerTests
         mockUseCase.Setup(u => u.GetByFirebaseUidAsync("auth0|producer1", It.IsAny<CancellationToken>()))
             .ReturnsAsync(expectedResponse);
 
-        var controller = new ProducersController(mockUseCase.Object);
+        var controller = new ProducersController(mockUseCase.Object, new Mock<IUpdateProducerProfileUseCase>().Object);
         SetUserContext(controller, "auth0|producer1", "Producer");
 
         // Act
