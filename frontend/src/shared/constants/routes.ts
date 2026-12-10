@@ -17,13 +17,14 @@ export const farmRoute = (farmId: string): string => `${ROUTES.farms}/${farmId}`
 
 /** Solapas del espacio de un campo: el Resumen es `/farms/[id]` y las demás cuelgan de ahí. */
 export type FarmSection =
-  'summary' | 'workOrders' | 'lots' | 'plan' | 'team' | 'taxData' | 'taxDocuments';
+  'summary' | 'workOrders' | 'lots' | 'plan' | 'harvest' | 'team' | 'taxData' | 'taxDocuments';
 
 const FARM_SECTION_PATH: Record<FarmSection, string> = {
   summary: '',
   workOrders: '/work-orders',
   lots: '/lots',
   plan: '/plan',
+  harvest: '/harvest',
   team: '/team',
   taxData: '/tax-data',
   taxDocuments: '/tax-documents',

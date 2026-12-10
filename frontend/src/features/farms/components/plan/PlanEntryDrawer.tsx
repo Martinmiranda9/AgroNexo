@@ -13,6 +13,7 @@ import {
   updateCampaignPlanEntryAction,
 } from '@/core/actions/campaign-plan.action';
 import {
+  EXPECTED_YIELD_MAX,
   VARIETY_MAX,
   type CampaignPlan,
   type CampaignPlanEntry,
@@ -84,6 +85,7 @@ function PlanEntryForm({ mode, farmId, plan, onClose, onSaved }: PlanEntryFormPr
   const [expectedHarvestDate, setExpectedHarvestDate] = useState(
     editing?.expectedHarvestDate ?? ''
   );
+  const [expectedYield, setExpectedYield] = useState<number>(editing?.expectedYieldKgPerHa ?? NaN);
   const [touched, setTouched] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [removePending, setRemovePending] = useState(false);
@@ -117,6 +119,15 @@ function PlanEntryForm({ mode, farmId, plan, onClose, onSaved }: PlanEntryFormPr
     plannedSowingDate && expectedHarvestDate && expectedHarvestDate <= plannedSowingDate
       ? 'La cosecha tiene que ser posterior a la siembra planificada.'
       : null;
+  const yieldError =
+    Number.isFinite(expectedYield) && (expectedYield <= 0 || expectedYield > EXPECTED_YIELD_MAX)
+      ? 'El rinde esperado tiene que ser mayor a cero.'
+      : null;
+  const plannedForYield = Number.isFinite(hectares) ? hectares : (lot?.lotHectares ?? NaN);
+  const expectedTonnes =
+    Number.isFinite(expectedYield) && expectedYield > 0 && Number.isFinite(plannedForYield)
+      ? (expectedYield * plannedForYield) / 1000
+      : null;
   const exceeds = lot !== null && Number.isFinite(hectares) && hectares > lot.lotHectares;
 
   const input = () => ({
@@ -128,6 +139,7 @@ function PlanEntryForm({ mode, farmId, plan, onClose, onSaved }: PlanEntryFormPr
     plannedHectares: Number.isFinite(hectares) ? hectares : null,
     plannedSowingDate: plannedSowingDate || null,
     expectedHarvestDate: expectedHarvestDate || null,
+    expectedYieldKgPerHa: Number.isFinite(expectedYield) ? expectedYield : null,
   });
 
   const submit = async () => {
@@ -179,7 +191,7 @@ function PlanEntryForm({ mode, farmId, plan, onClose, onSaved }: PlanEntryFormPr
       pendingLabel="Guardando…"
       validate={() => {
         setTouched(true);
-        return !lotError && !sequenceError && !hectaresError && !harvestError;
+        return !lotError && !sequenceError && !hectaresError && !harvestError && !yieldError;
       }}
       onSubmit={submit}
       secondaryAction={
@@ -357,6 +369,33 @@ function PlanEntryForm({ mode, farmId, plan, onClose, onSaved }: PlanEntryFormPr
           {touched && harvestError && <FieldError>{harvestError}</FieldError>}
         </Field>
       </div>
+
+      <Field data-invalid={touched && yieldError ? true : undefined}>
+        <FieldLabel htmlFor="plan-yield">Rinde esperado (opcional)</FieldLabel>
+        <div className="flex items-center gap-2">
+          <NumberInput
+            id="plan-yield"
+            name="plan-yield"
+            className="max-w-40"
+            min={0}
+            step={100}
+            value={expectedYield}
+            onValueChange={setExpectedYield}
+            aria-describedby="plan-yield-hint"
+          />
+          <span className="text-body-sm text-muted-foreground">kg/ha</span>
+        </div>
+        {touched && yieldError ? (
+          <FieldError>{yieldError}</FieldError>
+        ) : (
+          <FieldDescription id="plan-yield-hint">
+            {expectedTonnes !== null
+              ? `Producción esperada: ${numberLabel(expectedTonnes)} t. `
+              : ''}
+            Sirve para el presupuesto y el margen estimado mientras no haya cosecha.
+          </FieldDescription>
+        )}
+      </Field>
 
       {editing && (
         <Alert variant="info">

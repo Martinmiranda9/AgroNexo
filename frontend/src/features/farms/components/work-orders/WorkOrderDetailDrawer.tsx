@@ -48,6 +48,7 @@ import {
   whatsappMessage,
   whatsappUrl,
 } from '../../lib/work-order-view';
+import { kgPerHaLabel, tonnesLabel } from '../../lib/harvest-view';
 import { STATUS_BADGE } from '../dashboard/ActivityTable';
 import { failureCopy } from '../dashboard/FormDrawer';
 import FarmDrawer, {
@@ -350,6 +351,22 @@ export default function WorkOrderDetailDrawer({
                           </Badge>
                         )}
                     </dd>
+                    {order.execution.harvestedKg != null && (
+                      <>
+                        <dt className="text-muted-foreground">Producción</dt>
+                        <dd className="tabular-nums">
+                          {[
+                            tonnesLabel(order.execution.harvestedKg),
+                            order.execution.yieldKgPerHa != null &&
+                              kgPerHaLabel(order.execution.yieldKgPerHa),
+                            order.execution.moisturePercent != null &&
+                              `${numberLabel(order.execution.moisturePercent)} % de humedad`,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </dd>
+                      </>
+                    )}
                     {order.execution.note && (
                       <>
                         <dt className="text-muted-foreground">Nota</dt>

@@ -53,6 +53,11 @@ export interface WorkOrderExecution {
   note: string | null;
   hectaresDeviation: number | null;
   hectaresDeviateFromPlanned: boolean;
+  /** Producción de una orden de cosecha: el cultivo cosechado, kg, humedad y kg/ha. */
+  harvestLotCropId?: string | null;
+  harvestedKg?: number | null;
+  moisturePercent?: number | null;
+  yieldKgPerHa?: number | null;
 }
 
 export interface WorkOrderStatusChange {
@@ -102,6 +107,11 @@ export interface WorkOrderExecutionInput {
   executedHectares: number | null;
   note: string | null;
   appliedInputs: { inputId: string; appliedDose: number }[];
+  /** Producción de una orden de cosecha, en kg; sin dato, se finaliza sin producción. */
+  harvestedKg?: number | null;
+  moisturePercent?: number | null;
+  /** El cultivo del lote cosechado; sin dato, el backend elige el de cosecha prevista más cerca. */
+  harvestLotCropId?: string | null;
 }
 
 /** Link nuevo para el contratista: el token se ve una sola vez. */

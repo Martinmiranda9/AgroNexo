@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useReducedMotion } from 'motion/react';
 import {
   MdOutlineAccountBalance,
+  MdOutlineAgriculture,
   MdOutlineFolderOpen,
   MdOutlineChecklist,
   MdOutlineGrass,
@@ -30,6 +31,7 @@ const SECTION_ICON: Record<FarmSection, ReactNode> = {
   workOrders: <MdOutlineChecklist aria-hidden />,
   lots: <MdOutlineMap aria-hidden />,
   plan: <MdOutlineGrass aria-hidden />,
+  harvest: <MdOutlineAgriculture aria-hidden />,
   team: <MdOutlineGroups aria-hidden />,
   taxData: <MdOutlineAccountBalance aria-hidden />,
   taxDocuments: <MdOutlineFolderOpen aria-hidden />,

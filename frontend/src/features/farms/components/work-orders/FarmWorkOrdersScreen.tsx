@@ -342,6 +342,7 @@ export default function FarmWorkOrdersScreen({
       <ExecuteWorkOrderDrawer
         farmId={workspace.farmId}
         order={executing}
+        lots={dashboard.lots}
         onClose={() => setExecuting(null)}
         onExecuted={(order) => {
           setExecuting(null);
