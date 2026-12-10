@@ -59,6 +59,40 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.ToTable("campaigns", (string)null);
                 });
 
+            modelBuilder.Entity("AgroNexo.Domain.Entities.DocumentChecklistItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly>("FromPeriod")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("TaxEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("UntilPeriod")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaxEntityId");
+
+                    b.ToTable("document_checklist_items", (string)null);
+                });
+
             modelBuilder.Entity("AgroNexo.Domain.Entities.Farm", b =>
                 {
                     b.Property<Guid>("Id")
@@ -339,6 +373,37 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.ToTable("farm_members", (string)null);
                 });
 
+            modelBuilder.Entity("AgroNexo.Domain.Entities.FarmTaxEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FarmId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("SharePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid>("TaxEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaxEntityId");
+
+                    b.HasIndex("FarmId", "TaxEntityId")
+                        .IsUnique();
+
+                    b.ToTable("farm_tax_entities", (string)null);
+                });
+
             modelBuilder.Entity("AgroNexo.Domain.Entities.Lot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -588,6 +653,40 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.ToTable("match_recommendations", (string)null);
                 });
 
+            modelBuilder.Entity("AgroNexo.Domain.Entities.MonthlyClose", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ChangedByProfessionalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Period")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TaxEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaxEntityId", "Period")
+                        .IsUnique();
+
+                    b.ToTable("monthly_closes", (string)null);
+                });
+
             modelBuilder.Entity("AgroNexo.Domain.Entities.Producer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -812,6 +911,259 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.ToTable("professionals", (string)null);
                 });
 
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxDeadline", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NoticeDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StatusChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("StatusChangedByProfessionalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TaxEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaxEntityId", "DueOn");
+
+                    b.HasIndex("TemplateId", "DueOn")
+                        .IsUnique();
+
+                    b.ToTable("tax_deadlines", (string)null);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxDeadlineTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DayOfMonth")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Month")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NoticeDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("OnceDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Recurrence")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("TaxEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaxEntityId");
+
+                    b.ToTable("tax_deadline_templates", (string)null);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CampaignId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChecklistItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("FarmId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid?>("LotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Period")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("ReceivedByProfessionalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedByProfessionalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StorageKey")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("TaxEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChecklistItemId");
+
+                    b.HasIndex("FarmId");
+
+                    b.HasIndex("TaxEntityId", "Period");
+
+                    b.ToTable("tax_documents", (string)null);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Cuit")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)");
+
+                    b.Property<bool>("HasMultilateralAgreement")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LegalName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid>("ProducerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Province")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("VatCondition")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProducerId", "Cuit")
+                        .IsUnique();
+
+                    b.ToTable("tax_entities", (string)null);
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxStatusRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("CheckedOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ElectronicAddressChecked")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("RecordedByProfessionalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RenspaStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SisaStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TaxEntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaxEntityId", "CheckedOn");
+
+                    b.ToTable("tax_status_records", (string)null);
+                });
+
             modelBuilder.Entity("AgroNexo.Domain.Entities.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -907,6 +1259,15 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AgroNexo.Domain.Entities.DocumentChecklistItem", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.TaxEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TaxEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AgroNexo.Domain.Entities.Farm", b =>
                 {
                     b.HasOne("AgroNexo.Domain.Entities.Producer", "Producer")
@@ -996,6 +1357,23 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Navigation("Farm");
 
                     b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.FarmTaxEntity", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.Farm", null)
+                        .WithMany()
+                        .HasForeignKey("FarmId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroNexo.Domain.Entities.TaxEntity", "TaxEntity")
+                        .WithMany()
+                        .HasForeignKey("TaxEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TaxEntity");
                 });
 
             modelBuilder.Entity("AgroNexo.Domain.Entities.Lot", b =>
@@ -1124,6 +1502,15 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Navigation("Professional");
                 });
 
+            modelBuilder.Entity("AgroNexo.Domain.Entities.MonthlyClose", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.TaxEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TaxEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AgroNexo.Domain.Entities.Producer", b =>
                 {
                     b.HasOne("AgroNexo.Domain.Entities.Tenant", "Tenant")
@@ -1144,6 +1531,68 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxDeadline", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.TaxEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TaxEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroNexo.Domain.Entities.TaxDeadlineTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxDeadlineTemplate", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.TaxEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TaxEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxDocument", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.DocumentChecklistItem", null)
+                        .WithMany()
+                        .HasForeignKey("ChecklistItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AgroNexo.Domain.Entities.Farm", null)
+                        .WithMany()
+                        .HasForeignKey("FarmId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgroNexo.Domain.Entities.TaxEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TaxEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxEntity", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.Producer", null)
+                        .WithMany()
+                        .HasForeignKey("ProducerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgroNexo.Domain.Entities.TaxStatusRecord", b =>
+                {
+                    b.HasOne("AgroNexo.Domain.Entities.TaxEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TaxEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AgroNexo.Domain.Entities.WorkOrderShareToken", b =>

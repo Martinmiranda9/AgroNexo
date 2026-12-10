@@ -44,6 +44,15 @@ public sealed class FarmAccess
     /// </summary>
     public bool CanCreateWorkOrders => IsOwnerOrAgronomist;
 
+    /// <summary>
+    /// Ve y carga los datos fiscales del campo (CUIT, estado, vencimientos): el productor dueño o el contador del equipo.
+    /// El resto del equipo no los ve.
+    /// </summary>
+    public bool CanManageTaxData => IsOwner || IsAccountant;
+
+    /// <summary>Quien mira es el contador del equipo: revisa documentos y cierra el mes.</summary>
+    public bool IsAccountant => Professional?.Role == ProfessionalRole.Accountant;
+
     private bool IsOwnerOrAgronomist => IsOwner || Professional?.Role == ProfessionalRole.Agronomist;
 
     /// <summary>Quién mira, para filtrar las tareas privadas ajenas.</summary>
