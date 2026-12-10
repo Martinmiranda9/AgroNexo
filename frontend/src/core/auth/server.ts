@@ -23,6 +23,8 @@ export interface CurrentUser {
   userType?: string;
   publicId?: number;
   firstName?: string;
+  /** Rol del profesional (`'Accountant'`, `'Agronomist'`…); no viene para el productor. */
+  professionalRole?: string;
 }
 
 function splitName(name?: string): { firstName?: string; lastName?: string } {

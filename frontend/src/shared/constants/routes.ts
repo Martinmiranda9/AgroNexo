@@ -6,6 +6,7 @@ export const ROUTES = {
   matchDiscovery: '/match-discovery',
   matches: '/matches',
   farms: '/farms',
+  portfolio: '/portfolio',
 } as const;
 
 /** Lista de campos con el panel de alta ya abierto (el "+" de "Mis campos" en el sidebar). */

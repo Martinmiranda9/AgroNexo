@@ -9,7 +9,7 @@ import { CommandSearch } from '@/ui/components/CommandSearch';
 import { Kbd, KbdGroup } from '@/ui/components/Kbd';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/components/Popover';
 import { SidebarItem } from '@/ui/components/Sidebar';
-import { NAV } from '../navigation';
+import { navFor } from '../navigation';
 import type { AppUser } from '../types';
 import WithLabel from './WithLabel';
 
@@ -49,14 +49,15 @@ export default function SearchCommand({
   }, [shortcut]);
 
   // Texto que se ve → a dónde lleva. Una sección gana si un campo se llama igual.
+  const { role, professionalRole } = user;
   const targets = useMemo(() => {
     const map = new Map<string, string>();
-    for (const { label, href } of NAV[user.role]) map.set(label, href);
+    for (const { label, href } of navFor({ role, professionalRole })) map.set(label, href);
     for (const farm of farms ?? []) {
       if (!map.has(farm.name)) map.set(farm.name, farmRoute(farm.farmId));
     }
     return map;
-  }, [user.role, farms]);
+  }, [role, professionalRole, farms]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

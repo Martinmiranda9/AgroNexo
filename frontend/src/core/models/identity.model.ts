@@ -68,3 +68,15 @@ export interface RegisterUserResponse {
   licenseNumber?: string;
   createdAt: string;
 }
+
+const PROFESSIONAL_ROLES: ProfessionalRole[] = [
+  'Agronomist',
+  'Accountant',
+  'Investor',
+  'Lawyer',
+  'Other',
+];
+
+/** El rol que manda `/identity/me` (string del backend), o `null` si no es uno conocido o es el productor. */
+export const professionalRoleOf = (value: unknown): ProfessionalRole | null =>
+  PROFESSIONAL_ROLES.includes(value as ProfessionalRole) ? (value as ProfessionalRole) : null;

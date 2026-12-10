@@ -14,4 +14,7 @@ public class CurrentUserResponse
     public UserType? UserType { get; set; }
     public long? PublicId { get; set; }
     public string? FirstName { get; set; }
+
+    /// <summary>Rol del profesional (agrónomo, contador…); <c>null</c> para el productor.</summary>
+    public ProfessionalRole? ProfessionalRole { get; set; }
 }

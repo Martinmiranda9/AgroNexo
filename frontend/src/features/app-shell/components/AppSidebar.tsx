@@ -22,7 +22,7 @@ import {
 } from '@/ui/components/Sidebar';
 import { Skeleton } from '@/ui/components/Skeleton';
 import { useWorkspaces } from '../hooks/useWorkspaces';
-import { NAV, SPACE_CAPTION, isActiveHref } from '../navigation';
+import { SPACE_CAPTION, isActiveHref, navFor } from '../navigation';
 import type { AppUser } from '../types';
 import SearchCommand from './SearchCommand';
 import SidebarAccount from './SidebarAccount';
@@ -101,7 +101,7 @@ export default function AppSidebar({
         <nav aria-label="Principal">
           <SidebarGroup>
             <SidebarGroupLabel>Menú principal</SidebarGroupLabel>
-            {NAV[user.role].map(({ href, label, icon: ItemIcon }) => {
+            {navFor(user).map(({ href, label, icon: ItemIcon }) => {
               const active =
                 isActiveHref(pathname, href) && !(href === ROUTES.farms && insideListedFarm);
               return (

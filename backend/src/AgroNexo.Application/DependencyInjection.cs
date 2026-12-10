@@ -74,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<ITaxDeadlineService, TaxDeadlineService>();
         services.AddScoped<IManageTaxDeadlinesUseCase, ManageTaxDeadlinesUseCase>();
         services.AddScoped<IManageTaxDocumentsUseCase, ManageTaxDocumentsUseCase>();
+        services.AddScoped<IGetAccountantPortfolioUseCase, GetAccountantPortfolioUseCase>();
 
         // Matching Use Cases
         services.AddScoped<IGenerateMatchRecommendationsUseCase, GenerateMatchRecommendationsUseCase>();

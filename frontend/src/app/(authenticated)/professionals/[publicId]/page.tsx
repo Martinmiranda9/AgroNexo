@@ -1,3 +1,4 @@
+import { professionalRoleOf } from '@/core/models/identity.model';
 import { notFound, redirect } from 'next/navigation';
 import { getProfessionalProfileAction } from '@/core/actions/get-professional-profile.action';
 import { fetchCurrentUser, getSessionUser } from '@/core/auth/server';
@@ -44,6 +45,7 @@ export default async function ProfessionalPage({ params }: ProfessionalPageProps
         lastName: sessionUser.lastName ?? '',
         role: viewer,
         publicId: current.user.publicId ?? null,
+        professionalRole: professionalRoleOf(current.user.professionalRole),
         avatarUrl: sessionUser.picture,
       }}
     >

@@ -1,3 +1,4 @@
+import { professionalRoleOf } from '@/core/models/identity.model';
 import { notFound, redirect } from 'next/navigation';
 import { getFarmDashboardAction } from '@/core/actions/get-farm-dashboard.action';
 import { fetchCurrentUser, getSessionUser } from '@/core/auth/server';
@@ -43,6 +44,7 @@ export async function loadFarmWorkspace(
     lastName: sessionUser.lastName ?? '',
     role: viewer,
     publicId: current.user.publicId ?? null,
+    professionalRole: professionalRoleOf(current.user.professionalRole),
     avatarUrl: sessionUser.picture,
   };
 

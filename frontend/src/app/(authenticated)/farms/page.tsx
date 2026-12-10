@@ -1,3 +1,4 @@
+import { professionalRoleOf } from '@/core/models/identity.model';
 import { redirect } from 'next/navigation';
 import { getWorkspacesAction } from '@/core/actions/get-workspaces.action';
 import { fetchCurrentUser, getSessionUser } from '@/core/auth/server';
@@ -39,6 +40,7 @@ export default async function FarmsPage({
         lastName: sessionUser.lastName ?? '',
         role: viewer,
         publicId: current.user.publicId ?? null,
+        professionalRole: professionalRoleOf(current.user.professionalRole),
         avatarUrl: sessionUser.picture,
       }}
       desktopHeader={false}
