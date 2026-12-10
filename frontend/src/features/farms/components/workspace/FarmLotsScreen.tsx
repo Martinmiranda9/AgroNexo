@@ -23,6 +23,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/ui/components/Empty';
+import { StatStrip, StatStripItem } from '@/ui/components/StatStrip';
 import { toast } from '@/ui/components/Toaster';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/components/ToggleGroup';
 import { numberLabel } from '../../lib/dashboard-view';
@@ -74,6 +75,9 @@ export default function FarmLotsScreen({ dashboard, toolbar }: FarmLotsScreenPro
   const farmPerimeter = useMemo(() => openRing(perimeter), [perimeter]);
   const shapes = useMemo(() => drawnLotShapes(lots), [lots]);
   const hasMap = farmPerimeter.length >= 3 || shapes.length > 0;
+  const lotsWithCrop = lots.filter((lot) =>
+    lot.crops.some((crop) => crop.campaignId === dashboard.selectedCampaignId)
+  ).length;
 
   const openNewLot = dashboard.canEditLots ? () => setLotMode({ kind: 'new' }) : undefined;
   // Dividir, unificar y crear etiquetas: el productor dueño con el campo sin archivar.
@@ -132,38 +136,35 @@ export default function FarmLotsScreen({ dashboard, toolbar }: FarmLotsScreenPro
         </Alert>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] xl:items-start">
-        <Card className="flex min-w-0 flex-col gap-3 p-4">
-          <div>
-            <h2 className="text-body text-foreground font-semibold">Mapa del campo</h2>
-            <p className="text-caption text-muted-foreground mt-0.5">
-              Los bordes son una referencia visual: las hectáreas las declara quien carga el lote.
-            </p>
-          </div>
-          {hasMap ? (
-            <div className="h-80 lg:h-[30rem]">
-              <LazyFieldMap
-                size="fill"
-                perimeter={farmPerimeter}
-                shapes={shapes}
-                aria-label={`Mapa de ${workspace.name} con sus lotes`}
-              />
-            </div>
-          ) : (
-            <Empty className="border-border rounded-xl border border-dashed">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <MdOutlineMap aria-hidden />
-                </EmptyMedia>
-                <EmptyTitle>Sin lotes en el mapa</EmptyTitle>
-                <EmptyDescription>
-                  Los lotes que se dibujen al cargarlos van a aparecer acá.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
-        </Card>
+      {lots.length > 0 && (
+        <StatStrip aria-label="Resumen de los lotes">
+          <StatStripItem label="Lotes" value={lots.length} />
+          <StatStripItem
+            label="Superficie en lotes"
+            value={numberLabel(kpis.lotHectares)}
+            unit="ha"
+            description={`de ${numberLabel(kpis.totalHectares)} ha del campo`}
+          />
+          <StatStripItem
+            label="Sin asignar"
+            value={numberLabel(unassigned)}
+            unit="ha"
+            info="Hectáreas del campo que todavía no están en ningún lote."
+          />
+          <StatStripItem
+            label="Con cultivo"
+            value={lotsWithCrop}
+            unit={`de ${lots.length}`}
+            info={
+              campaign
+                ? `Lotes con un cultivo cargado en la campaña ${campaign.name}.`
+                : 'Lotes con un cultivo cargado.'
+            }
+          />
+        </StatStrip>
+      )}
 
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card className="flex min-w-0 flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-body text-foreground font-semibold">Lotes</h2>
@@ -221,7 +222,7 @@ export default function FarmLotsScreen({ dashboard, toolbar }: FarmLotsScreenPro
             onSplitLot={onSplitLot}
             emptyFilter={
               visibleLots.length === 0 && lots.length > 0 ? (
-                <Empty className="border-border rounded-xl border border-dashed">
+                <Empty className="border-border rounded-lg border border-dashed">
                   <EmptyHeader>
                     <EmptyTitle>Ningún lote tiene esta etiqueta</EmptyTitle>
                     <EmptyDescription>Elegí otra etiqueta o mirá todos los lotes.</EmptyDescription>
@@ -248,6 +249,36 @@ export default function FarmLotsScreen({ dashboard, toolbar }: FarmLotsScreenPro
                 no están en ningún lote.
               </AlertDescription>
             </Alert>
+          )}
+        </Card>
+        <Card className="flex min-w-0 flex-col gap-3 p-4">
+          <div>
+            <h2 className="text-body text-foreground font-semibold">Mapa del campo</h2>
+            <p className="text-caption text-muted-foreground mt-0.5">
+              Los bordes son una referencia visual: las hectáreas las declara quien carga el lote.
+            </p>
+          </div>
+          {hasMap ? (
+            <div className="h-80 lg:h-[30rem]">
+              <LazyFieldMap
+                size="fill"
+                perimeter={farmPerimeter}
+                shapes={shapes}
+                aria-label={`Mapa de ${workspace.name} con sus lotes`}
+              />
+            </div>
+          ) : (
+            <Empty className="border-border rounded-lg border border-dashed">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <MdOutlineMap aria-hidden />
+                </EmptyMedia>
+                <EmptyTitle>Sin lotes en el mapa</EmptyTitle>
+                <EmptyDescription>
+                  Los lotes que se dibujen al cargarlos van a aparecer acá.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           )}
         </Card>
       </div>

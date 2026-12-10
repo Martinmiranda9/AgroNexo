@@ -175,7 +175,7 @@ function SentView({
           </DrawerDescription>
         </div>
 
-        <div className="border-border shrink-0 rounded-[22px] border p-5">
+        <div className="border-border shrink-0 rounded-lg border p-5">
           <Steps
             aria-label="Estado de la solicitud"
             orientation="vertical"
@@ -258,7 +258,7 @@ function RequestPreview({
   return (
     <article
       aria-label="Vista previa de la solicitud"
-      className="border-border bg-card flex flex-col gap-3.5 rounded-[22px] border p-5 [box-shadow:var(--shadow-xs)]"
+      className="border-border bg-card flex flex-col gap-3.5 rounded-lg border p-5 [box-shadow:var(--shadow-xs)]"
     >
       <div className="flex items-center gap-3">
         <span
@@ -630,7 +630,7 @@ export default function MatchRequestDialog({
     >
       <DrawerContent
         style={right ? RIGHT_PANEL_STYLE : undefined}
-        className={cn('bg-card', right ? 'rounded-[28px] border' : 'rounded-t-[28px]')}
+        className={cn('bg-card', right ? 'rounded-2xl border' : 'rounded-t-2xl')}
       >
         {view &&
           (sent ? (

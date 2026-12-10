@@ -208,7 +208,7 @@ export default function WorkOrderDetailDrawer({
                     <FieldShape
                       points={order.lotBoundaryCoordinates}
                       label={`Contorno de ${order.lot.name}`}
-                      className="border-border bg-surface-sunken h-28 w-36 rounded-xl border p-2"
+                      className="border-border bg-surface-sunken h-28 w-36 rounded-lg border p-2"
                     />
                     <figcaption className="text-caption text-muted-foreground">
                       {order.lot.name} · {numberLabel(order.lot.hectares)} ha
@@ -268,7 +268,7 @@ export default function WorkOrderDetailDrawer({
                   <h3 id="detail-inputs-title" className="text-body text-foreground font-semibold">
                     Insumos
                   </h3>
-                  <div className="border-border overflow-x-auto rounded-xl border">
+                  <div className="border-border overflow-x-auto rounded-lg border">
                     <Table density="compact">
                       <TableHeader className="bg-surface-sunken">
                         <TableRow className="hover:bg-transparent">

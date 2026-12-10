@@ -87,7 +87,7 @@ export default function PlanCalendar({ plan, campaign }: PlanCalendarProps) {
 
   if (data.length === 0) {
     return (
-      <Empty className="border-border rounded-xl border border-dashed">
+      <Empty className="border-border rounded-lg border border-dashed">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <MdOutlineCalendarMonth aria-hidden />

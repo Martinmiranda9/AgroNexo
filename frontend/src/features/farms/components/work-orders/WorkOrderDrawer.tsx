@@ -295,7 +295,7 @@ function WorkOrderForm({
           </span>
         </div>
         {rows.length > 0 && (
-          <div className="border-border overflow-x-auto rounded-xl border">
+          <div className="border-border overflow-x-auto rounded-lg border">
             <Table density="compact">
               <TableHeader className="bg-surface-sunken">
                 <TableRow className="hover:bg-transparent">

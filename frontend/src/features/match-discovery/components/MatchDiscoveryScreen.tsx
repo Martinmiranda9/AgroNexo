@@ -170,7 +170,7 @@ export default function MatchDiscoveryScreen({
         >
           <DrawerContent
             style={isDesktop ? RIGHT_PANEL_STYLE : undefined}
-            className={cn('bg-card', isDesktop && 'rounded-[28px] border')}
+            className={cn('bg-card', isDesktop && 'rounded-2xl border')}
             aria-labelledby={selected ? detailTitleId(selected.recommendation.id) : undefined}
           >
             {selected && (
