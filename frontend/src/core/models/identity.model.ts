@@ -10,7 +10,8 @@ export type ProducerType = 'Agricola' | 'Ganadero' | 'Mixto';
 export type ProfessionalRole = 'Agronomist' | 'Accountant' | 'Investor' | 'Lawyer' | 'Other';
 /** Profesionales que un productor puede buscar (excluye 'Other'). */
 export type SearchableRole = Exclude<ProfessionalRole, 'Other'>;
-export type HectaresRange = 'Up100' | 'From100To500' | 'From500To1000' | 'From1000To5000' | 'Over5000';
+export type HectaresRange =
+  'Up100' | 'From100To500' | 'From500To1000' | 'From1000To5000' | 'Over5000';
 
 export interface Coordinate {
   latitude: number;
@@ -22,8 +23,8 @@ export interface RegisterUserRequest {
   firstName: string;
   lastName: string;
   documentNumber?: string;
-  /** WhatsApp en formato internacional, ej: +5493511234567. */
-  phoneNumber: string;
+  /** WhatsApp en formato internacional, ej: +5493511234567. Se carga desde el perfil, no en el registro. */
+  phoneNumber?: string;
   email?: string;
   // Productor
   producerType?: ProducerType;

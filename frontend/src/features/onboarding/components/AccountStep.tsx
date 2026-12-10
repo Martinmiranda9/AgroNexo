@@ -163,7 +163,17 @@ export default function AccountStep() {
 
       {/* No es un <form>: ya está dentro del <form> del wizard (RegistrationWizard.tsx) y los formularios
           anidados son HTML inválido — el submit del botón terminaba disparando el del wizard, no este. */}
-      <div className="flex flex-col gap-4">
+      {/* Enter dentro de estos campos crea la cuenta: el <form> que los envuelve es el del wizard, que no
+          envía en este paso, así que sin esto la tecla no hacía nada. Solo desde un input: en los botones
+          de "Ver contraseña" Enter los sigue activando. */}
+      <div
+        className="flex flex-col gap-4"
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+          event.preventDefault();
+          if (!emailLoading) void handleEmail();
+        }}
+      >
         <EmailField value={email} onChange={setEmail} error={fieldErrors.email} />
         <PasswordField
           field={PASSWORD_FIELD}
