@@ -5,10 +5,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { MdAdd, MdOutlineChecklist } from 'react-icons/md';
 import type { FarmDashboard, Lot } from '@/core/models/farm-dashboard.model';
 import type { GeoPoint } from '@/core/models/farm.model';
+import type { FarmTaxEntity } from '@/core/models/tax-entity.model';
 import { farmSectionRoute } from '@/shared/constants/routes';
 import { Button } from '@/ui/components/Button';
 import { toast } from '@/ui/components/Toaster';
 import { canCreateWorkOrders } from '../../lib/work-order-view';
+import TaxSummaryAlert from '../tax/TaxSummaryAlert';
 import TaskDrawer from '../work-orders/TaskDrawer';
 import WorkOrderDrawer from '../work-orders/WorkOrderDrawer';
 import FarmWorkspaceFrame, { type FrameAction } from '../workspace/FarmWorkspaceFrame';
@@ -29,6 +31,8 @@ interface FarmDashboardScreenProps {
   viewerFirstName: string;
   /** Avisos y ayuda del marco (los pasa la página): van junto a las acciones del encabezado. */
   toolbar?: ReactNode;
+  /** El CUIT en peor estado fiscal, solo para el productor y el contador; en verde no se avisa. */
+  taxAlert?: FarmTaxEntity | null;
 }
 
 /**
@@ -41,6 +45,7 @@ export default function FarmDashboardScreen({
   greeting,
   viewerFirstName,
   toolbar,
+  taxAlert,
 }: FarmDashboardScreenProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -84,6 +89,14 @@ export default function FarmDashboardScreen({
       toolbar={toolbar}
       primaryAction={primaryAction}
     >
+      {taxAlert && (
+        <TaxSummaryAlert
+          farmId={workspace.farmId}
+          taxEntity={taxAlert}
+          campaignParam={searchParams.get('campaign')}
+        />
+      )}
+
       <FarmStatsCard dashboard={dashboard} />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">

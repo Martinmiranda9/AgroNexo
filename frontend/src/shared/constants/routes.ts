@@ -15,7 +15,8 @@ export const NEW_FARM_ROUTE = `${ROUTES.farms}?nuevo=1`;
 export const farmRoute = (farmId: string): string => `${ROUTES.farms}/${farmId}`;
 
 /** Solapas del espacio de un campo: el Resumen es `/farms/[id]` y las demás cuelgan de ahí. */
-export type FarmSection = 'summary' | 'workOrders' | 'lots' | 'plan' | 'team';
+export type FarmSection =
+  'summary' | 'workOrders' | 'lots' | 'plan' | 'team' | 'taxData' | 'taxDocuments';
 
 const FARM_SECTION_PATH: Record<FarmSection, string> = {
   summary: '',
@@ -23,6 +24,8 @@ const FARM_SECTION_PATH: Record<FarmSection, string> = {
   lots: '/lots',
   plan: '/plan',
   team: '/team',
+  taxData: '/tax-data',
+  taxDocuments: '/tax-documents',
 };
 
 /** Una solapa del campo; con campaña, la mantiene elegida al cambiar de solapa. */
@@ -44,3 +47,14 @@ export const workOrderPdfRoute = (farmId: string, orderId: string): string =>
 
 /** Perfil público de un profesional. */
 export const professionalRoute = (publicId: number): string => `/professionals/${publicId}`;
+
+/** Subida de un documento del mes (route handler de Next que lo reenvía al backend). */
+export const taxDocumentsUploadApiRoute = (farmId: string, taxEntityId: string): string =>
+  `/api/farms/${farmId}/tax-entities/${taxEntityId}/documents`;
+
+/** Descarga del archivo de un documento del mes. */
+export const taxDocumentFileApiRoute = (
+  farmId: string,
+  taxEntityId: string,
+  documentId: string
+): string => `${taxDocumentsUploadApiRoute(farmId, taxEntityId)}/${documentId}/file`;

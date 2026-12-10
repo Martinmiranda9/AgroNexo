@@ -4,6 +4,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useReducedMotion } from 'motion/react';
 import {
+  MdOutlineAccountBalance,
+  MdOutlineFolderOpen,
   MdOutlineChecklist,
   MdOutlineGrass,
   MdOutlineGroups,
@@ -29,6 +31,8 @@ const SECTION_ICON: Record<FarmSection, ReactNode> = {
   lots: <MdOutlineMap aria-hidden />,
   plan: <MdOutlineGrass aria-hidden />,
   team: <MdOutlineGroups aria-hidden />,
+  taxData: <MdOutlineAccountBalance aria-hidden />,
+  taxDocuments: <MdOutlineFolderOpen aria-hidden />,
 };
 
 interface FarmSectionTabsProps {
@@ -38,6 +42,8 @@ interface FarmSectionTabsProps {
   campaignParam: string | null;
   /** Órdenes y tareas sin terminar; es el único número de la fila, porque es lo único que pide acción. */
   openOrderCount?: number;
+  /** Quien mira es el productor dueño o el contador: ve la solapa Datos fiscales. */
+  showTaxData?: boolean;
 }
 
 /**
@@ -49,6 +55,7 @@ export default function FarmSectionTabs({
   section,
   campaignParam,
   openOrderCount,
+  showTaxData = false,
 }: FarmSectionTabsProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
@@ -62,11 +69,16 @@ export default function FarmSectionTabs({
     });
   }, [section, reducedMotion]);
 
+  // Datos fiscales y Documentos solo para el productor y el contador; si ya está abierta (por ejemplo, en el error), se ve igual.
+  const tabs = FARM_SECTIONS.filter(
+    (tab) => !tab.taxOnly || showTaxData || tab.section === section
+  );
+
   return (
     <div ref={rootRef}>
       <NavigationMenu aria-label="Secciones del campo" className={navigationMenuUnderlineRootStyle}>
         <NavigationMenuList className={navigationMenuUnderlineListStyle}>
-          {FARM_SECTIONS.map((tab) => (
+          {tabs.map((tab) => (
             <NavigationMenuItem key={tab.section}>
               <NavigationMenuLink
                 active={tab.section === section}

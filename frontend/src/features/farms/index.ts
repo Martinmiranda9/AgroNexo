@@ -10,6 +10,10 @@ export { default as FarmWorkOrdersScreen } from './components/work-orders/FarmWo
 export { default as FarmLotsScreen } from './components/workspace/FarmLotsScreen';
 export { default as FarmTeamScreen } from './components/workspace/FarmTeamScreen';
 export { default as FarmPlanScreen } from './components/plan/FarmPlanScreen';
+export { default as FarmTaxDataScreen } from './components/tax/FarmTaxDataScreen';
+export { default as FarmTaxDocumentsScreen } from './components/tax/FarmTaxDocumentsScreen';
 export { default as FarmFrameSkeleton } from './components/workspace/FarmFrameSkeleton';
 export { default as PublicWorkOrderScreen } from './components/work-orders/PublicWorkOrderScreen';
 export { greetingFor } from './lib/dashboard-view';
+export { canSeeTaxData } from './lib/farm-sections';
+export { worstTaxEntity } from './lib/tax-view';

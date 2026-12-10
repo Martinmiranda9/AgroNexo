@@ -25,6 +25,7 @@ import {
 import { IconButton } from '@/ui/components/IconButton';
 import { SectionHeader } from '@/ui/components/SectionHeader';
 import { toast } from '@/ui/components/Toaster';
+import { canSeeTaxData } from '../../lib/farm-sections';
 import NewCampaignDrawer from '../dashboard/NewCampaignDrawer';
 import CampaignSelect from './CampaignSelect';
 import FarmDetailsPopover from './FarmDetailsPopover';
@@ -126,8 +127,8 @@ export default function FarmWorkspaceFrame({
           as="h1"
           eyebrow={greeting}
           eyebrowTone="muted"
-          title={workspace.name}
           className="sm:items-center"
+          title={workspace.name}
           titleAside={
             <CampaignSelect
               campaigns={campaigns}
@@ -214,6 +215,7 @@ export default function FarmWorkspaceFrame({
           section={section}
           campaignParam={campaignParam}
           openOrderCount={openOrderCount}
+          showTaxData={canSeeTaxData(workspace)}
         />
 
         {children}
