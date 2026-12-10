@@ -53,7 +53,13 @@ public sealed class FarmAccess
     /// <summary>Quien mira es el contador del equipo: revisa documentos y cierra el mes.</summary>
     public bool IsAccountant => Professional?.Role == ProfessionalRole.Accountant;
 
-    private bool IsOwnerOrAgronomist => IsOwner || Professional?.Role == ProfessionalRole.Agronomist;
+    /// <summary>
+    /// Carga o corrige a mano la cosecha de un lote: el productor dueño o el ingeniero agrónomo del equipo. La producción
+    /// de una orden de cosecha la carga quien la finaliza.
+    /// </summary>
+    public bool CanRecordHarvest => IsOwnerOrAgronomist;
+
+    private bool IsOwnerOrAgronomist =>IsOwner || Professional?.Role == ProfessionalRole.Agronomist;
 
     /// <summary>Quién mira, para filtrar las tareas privadas ajenas.</summary>
     public ActivityViewer Viewer => new(IsOwner, Professional?.Id, Membership?.Id);

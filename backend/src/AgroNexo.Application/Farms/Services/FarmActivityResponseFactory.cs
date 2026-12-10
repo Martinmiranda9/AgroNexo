@@ -166,7 +166,13 @@ public class FarmActivityResponseFactory : IFarmActivityResponseFactory
             ExecutedHectares = a.ExecutedHectares,
             Note = a.ExecutionNote,
             HectaresDeviation = deviation,
-            HectaresDeviateFromPlanned = deviation.HasValue && Math.Abs(deviation.Value) >= FarmActivityInput.DeviationThreshold
+            HectaresDeviateFromPlanned = deviation.HasValue && Math.Abs(deviation.Value) >= FarmActivityInput.DeviationThreshold,
+            HarvestLotCropId = a.HarvestLotCropId,
+            HarvestedKg = a.HarvestedKg,
+            MoisturePercent = a.HarvestMoisturePercent,
+            YieldKgPerHa = a.HarvestedKg.HasValue && (a.ExecutedHectares ?? lotHectares) is > 0
+                ? HarvestYield.KgPerHectare(a.HarvestedKg.Value, (a.ExecutedHectares ?? lotHectares)!.Value)
+                : null
         };
     }
 

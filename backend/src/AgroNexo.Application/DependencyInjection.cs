@@ -61,6 +61,7 @@ public static class DependencyInjection
         services.AddScoped<IManageLotsUseCase, ManageLotsUseCase>();
         services.AddScoped<IManageLotTagsUseCase, ManageLotTagsUseCase>();
         services.AddScoped<IManageCampaignPlanUseCase, ManageCampaignPlanUseCase>();
+        services.AddScoped<IManageHarvestUseCase, ManageHarvestUseCase>();
         services.AddScoped<IManageFarmActivitiesUseCase, ManageFarmActivitiesUseCase>();
         services.AddScoped<IManageWorkOrderShareLinksUseCase, ManageWorkOrderShareLinksUseCase>();
         services.AddScoped<IExportWorkOrderPdfUseCase, ExportWorkOrderPdfUseCase>();

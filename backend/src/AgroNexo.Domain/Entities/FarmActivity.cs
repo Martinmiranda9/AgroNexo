@@ -57,6 +57,17 @@ public class FarmActivity : BaseEntity, IAggregateRoot
     public decimal? ExecutedHectares { get; private set; }
     public string? ExecutionNote { get; private set; }
 
+    /// <summary>
+    /// Producción de una orden de cosecha finalizada: el cultivo del lote cosechado, los kg y la humedad. Las hectáreas son
+    /// las ejecutadas (o, sin dato, las planificadas del cultivo) y la fecha, la de ejecución. Se borra si la orden se
+    /// reabre o deja de ser una cosecha de ese lote y campaña.
+    /// </summary>
+    public Guid? HarvestLotCropId { get; private set; }
+    public decimal? HarvestedKg { get; private set; }
+    public decimal? HarvestMoisturePercent { get; private set; }
+
+    public bool HasHarvestProduction => HarvestedKg.HasValue;
+
     /// <summary>Insumos recomendados (y lo aplicado de cada uno), en el orden en que se cargaron.</summary>
     public IReadOnlyCollection<FarmActivityInput> Inputs => _inputs.OrderBy(i => i.Position).ToList().AsReadOnly();
 
@@ -227,6 +238,39 @@ public class FarmActivity : BaseEntity, IAggregateRoot
         ChangeStatus(FarmActivityStatus.Completed, ExecutedHectares, actor);
     }
 
+    /// <summary>
+    /// Registra la producción de una orden de cosecha finalizada, atada a un lote y una campaña. Quien llama valida que
+    /// el cultivo sea de ese lote y esa campaña.
+    /// </summary>
+    public void RecordHarvestProduction(Guid lotCropId, decimal totalYieldKg, decimal? moisturePercent)
+    {
+        if (Type != FarmActivityType.Harvest)
+            throw new DomainValidationException(nameof(HarvestedKg), "Solo una orden de cosecha lleva producción.");
+
+        if (Status != FarmActivityStatus.Completed)
+            throw new DomainValidationException(nameof(HarvestedKg), "La producción se carga al finalizar la cosecha.");
+
+        if (!LotId.HasValue || !CampaignId.HasValue)
+            throw new DomainValidationException(nameof(HarvestedKg), "Para cargar la producción, la cosecha tiene que ser de un lote y una campaña.");
+
+        if (lotCropId == Guid.Empty)
+            throw new DomainValidationException(nameof(HarvestLotCropId), "Elegí el cultivo que se cosechó.");
+
+        LotCrop.ValidateProduction(totalYieldKg, moisturePercent);
+
+        HarvestLotCropId = lotCropId;
+        HarvestedKg = totalYieldKg;
+        HarvestMoisturePercent = moisturePercent;
+        MarkUpdated();
+    }
+
+    public void ClearHarvestProduction()
+    {
+        HarvestLotCropId = null;
+        HarvestedKg = null;
+        HarvestMoisturePercent = null;
+    }
+
     /// <summary>Lo que dice la orden o la tarea, con sus hectáreas trabajadas; una tarea no lleva hectáreas ni insumos.</summary>
     private void ApplyDetails(
         Guid? campaignId,
@@ -249,6 +293,10 @@ public class FarmActivity : BaseEntity, IAggregateRoot
 
         if (type != FarmActivityType.Task && Visibility == FarmActivityVisibility.Private)
             throw new DomainValidationException(nameof(Type), "Una tarea privada no puede pasar a ser una labor.");
+
+        // La producción es de una cosecha de ese lote y campaña: si deja de serlo, no cuenta más.
+        if (type != FarmActivityType.Harvest || lotId != LotId || campaignId != CampaignId)
+            ClearHarvestProduction();
 
         CampaignId = campaignId;
         LotId = lotId;
@@ -295,6 +343,7 @@ public class FarmActivity : BaseEntity, IAggregateRoot
             ExecutedOn = null;
             ExecutedHectares = null;
             ExecutionNote = null;
+            ClearHarvestProduction();
             foreach (var input in _inputs)
                 input.RecordApplied(null);
         }

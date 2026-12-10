@@ -154,6 +154,24 @@ public class Lot : BaseEntity, IAggregateRoot, ISoftDeletable
         return lotCrop;
     }
 
+    /// <summary>Carga o corrige a mano la cosecha de un cultivo del lote.</summary>
+    public LotCrop RecordCropHarvest(Guid lotCropId, HarvestRecord harvest)
+    {
+        var lotCrop = GetCrop(lotCropId);
+        lotCrop.RecordHarvest(harvest);
+        MarkUpdated();
+        return lotCrop;
+    }
+
+    /// <summary>Borra la cosecha cargada a mano de un cultivo del lote.</summary>
+    public LotCrop ClearCropHarvest(Guid lotCropId)
+    {
+        var lotCrop = GetCrop(lotCropId);
+        lotCrop.ClearHarvest();
+        MarkUpdated();
+        return lotCrop;
+    }
+
     /// <summary>Saca un cultivo del lote. Quien llama borra el cultivo devuelto.</summary>
     public LotCrop RemoveCrop(Guid lotCropId)
     {

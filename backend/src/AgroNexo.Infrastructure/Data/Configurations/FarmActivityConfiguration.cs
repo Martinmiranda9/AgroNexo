@@ -30,6 +30,9 @@ public class FarmActivityConfiguration : IEntityTypeConfiguration<FarmActivity>
         builder.Property(a => a.ExecutedOn);
         builder.Property(a => a.ExecutedHectares).HasPrecision(12, 2);
         builder.Property(a => a.ExecutionNote).HasMaxLength(FarmActivity.NotesMaxLength);
+        builder.Property(a => a.HarvestLotCropId);
+        builder.Property(a => a.HarvestedKg).HasPrecision(14, 2);
+        builder.Property(a => a.HarvestMoisturePercent).HasPrecision(5, 2);
         builder.Property(a => a.CreatedAt).IsRequired();
         builder.Property(a => a.UpdatedAt);
 
@@ -38,6 +41,7 @@ public class FarmActivityConfiguration : IEntityTypeConfiguration<FarmActivity>
         builder.Ignore(a => a.IsTask);
         builder.Ignore(a => a.IsPrivate);
         builder.Ignore(a => a.IsWorkOrder);
+        builder.Ignore(a => a.HasHarvestProduction);
 
         builder.HasIndex(a => new { a.FarmId, a.Date });
         builder.HasIndex(a => new { a.FarmId, a.PlannedDate });

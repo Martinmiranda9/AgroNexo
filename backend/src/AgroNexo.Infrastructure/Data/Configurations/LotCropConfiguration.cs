@@ -26,8 +26,15 @@ public class LotCropConfiguration : IEntityTypeConfiguration<LotCrop>
         builder.Property(c => c.PlannedSowingDate);
         builder.Property(c => c.SowingDate);
         builder.Property(c => c.ExpectedHarvestDate);
+        builder.Property(c => c.ExpectedYieldKgPerHa).HasPrecision(10, 2);
+        builder.Property(c => c.HarvestedHectares).HasPrecision(12, 2);
+        builder.Property(c => c.TotalYieldKg).HasPrecision(14, 2);
+        builder.Property(c => c.MoisturePercent).HasPrecision(5, 2);
+        builder.Property(c => c.HarvestedOn);
         builder.Property(c => c.CreatedAt).IsRequired();
         builder.Property(c => c.UpdatedAt);
+
+        builder.Ignore(c => c.HasHarvestRecord);
 
         // Uno de primera y uno de segunda por lote y campaña: lo valida el lote (los cultivos viejos se ordenaron al migrar).
         builder.HasIndex(c => new { c.LotId, c.CampaignId });

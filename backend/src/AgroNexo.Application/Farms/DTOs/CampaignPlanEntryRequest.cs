@@ -29,4 +29,8 @@ public class CampaignPlanEntryRequest
 
     public DateOnly? PlannedSowingDate { get; set; }
     public DateOnly? ExpectedHarvestDate { get; set; }
+
+    /// <summary>Rinde esperado en kg/ha, para el presupuesto.</summary>
+    [Range(0.01, 100_000, ErrorMessage = "El rinde esperado tiene que ser mayor a cero.")]
+    public decimal? ExpectedYieldKgPerHa { get; set; }
 }

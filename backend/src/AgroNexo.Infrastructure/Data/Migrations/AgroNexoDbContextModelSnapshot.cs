@@ -206,6 +206,17 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Property<Guid>("FarmId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("HarvestLotCropId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("HarvestMoisturePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<decimal?>("HarvestedKg")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
                     b.Property<decimal?>("HectaresWorked")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
@@ -477,8 +488,23 @@ namespace AgroNexo.Infrastructure.Data.Migrations
                     b.Property<DateOnly?>("ExpectedHarvestDate")
                         .HasColumnType("date");
 
+                    b.Property<decimal?>("ExpectedYieldKgPerHa")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<decimal?>("HarvestedHectares")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateOnly?>("HarvestedOn")
+                        .HasColumnType("date");
+
                     b.Property<Guid>("LotId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal?>("MoisturePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
 
                     b.Property<decimal>("PlannedHectares")
                         .HasPrecision(12, 2)
@@ -499,6 +525,10 @@ namespace AgroNexo.Infrastructure.Data.Migrations
 
                     b.Property<DateOnly?>("SowingDate")
                         .HasColumnType("date");
+
+                    b.Property<decimal?>("TotalYieldKg")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
