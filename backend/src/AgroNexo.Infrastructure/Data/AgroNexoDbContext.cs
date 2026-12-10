@@ -42,6 +42,14 @@ public class AgroNexoDbContext : DbContext
     public DbSet<FarmActivityInput> FarmActivityInputs => Set<FarmActivityInput>();
     public DbSet<FarmActivityStatusChange> FarmActivityStatusChanges => Set<FarmActivityStatusChange>();
     public DbSet<WorkOrderShareToken> WorkOrderShareTokens => Set<WorkOrderShareToken>();
+    public DbSet<TaxEntity> TaxEntities => Set<TaxEntity>();
+    public DbSet<FarmTaxEntity> FarmTaxEntities => Set<FarmTaxEntity>();
+    public DbSet<TaxStatusRecord> TaxStatusRecords => Set<TaxStatusRecord>();
+    public DbSet<TaxDeadlineTemplate> TaxDeadlineTemplates => Set<TaxDeadlineTemplate>();
+    public DbSet<TaxDeadline> TaxDeadlines => Set<TaxDeadline>();
+    public DbSet<DocumentChecklistItem> DocumentChecklistItems => Set<DocumentChecklistItem>();
+    public DbSet<TaxDocument> TaxDocuments => Set<TaxDocument>();
+    public DbSet<MonthlyClose> MonthlyCloses => Set<MonthlyClose>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

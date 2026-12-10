@@ -1,3 +1,4 @@
+import { professionalRoleOf } from '@/core/models/identity.model';
 import { redirect } from 'next/navigation';
 import { getMatchesAction } from '@/core/actions/get-matches.action';
 import { getWorkspacesAction } from '@/core/actions/get-workspaces.action';
@@ -55,6 +56,7 @@ export default async function MatchesPage() {
         lastName: sessionUser.lastName ?? '',
         role: viewer,
         publicId: current.user.publicId ?? null,
+        professionalRole: professionalRoleOf(current.user.professionalRole),
         avatarUrl: sessionUser.picture,
       }}
       pendingCount={waiting}

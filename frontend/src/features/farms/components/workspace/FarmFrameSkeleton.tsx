@@ -36,7 +36,7 @@ export default function FarmFrameSkeleton({ label, children }: FarmFrameSkeleton
         </div>
       </div>
       <div aria-hidden className="border-border flex gap-4 overflow-hidden border-b px-3 pb-3">
-        {FARM_SECTIONS.map((tab) => (
+        {FARM_SECTIONS.filter((tab) => !tab.taxOnly).map((tab) => (
           <Skeleton key={tab.section} tone="canvas" className="h-5 w-20 shrink-0" />
         ))}
       </div>

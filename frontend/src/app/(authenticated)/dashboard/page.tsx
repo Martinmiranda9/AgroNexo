@@ -1,3 +1,4 @@
+import { professionalRoleOf } from '@/core/models/identity.model';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { MdArrowForward, MdOutlineCloudOff } from 'react-icons/md';
@@ -68,6 +69,7 @@ export default async function DashboardPage() {
         lastName: sessionUser.lastName ?? '',
         role: 'Professional',
         publicId: user.publicId ?? null,
+        professionalRole: professionalRoleOf(user.professionalRole),
         avatarUrl: sessionUser.picture,
       }}
       pendingCount={pending.length}

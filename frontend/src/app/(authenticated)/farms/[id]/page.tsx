@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
+import { getFarmTaxEntitiesAction } from '@/core/actions/tax-entities.action';
 import { HeaderActions } from '@/features/app-shell';
 import BackendUnavailable from '@/features/auth/components/BackendUnavailable';
-import { FarmDashboardScreen, FarmSectionLayout, greetingFor } from '@/features/farms';
+import {
+  FarmDashboardScreen,
+  FarmSectionLayout,
+  canSeeTaxData,
+  greetingFor,
+  worstTaxEntity,
+} from '@/features/farms';
 import { loadFarmWorkspace } from '@/features/farms/server/load-farm-workspace';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +30,13 @@ export default async function FarmPage({ params, searchParams }: FarmPageProps) 
   const load = await loadFarmWorkspace(id, campaign);
   if (load.status === 'backend-unavailable') return <BackendUnavailable />;
 
+  // El aviso fiscal es solo del productor y del contador; si no llega, el Resumen se muestra igual, sin aviso.
+  const taxEntities =
+    load.status === 'ok' && canSeeTaxData(load.dashboard.workspace)
+      ? await getFarmTaxEntitiesAction(id)
+      : null;
+  const taxAlert = taxEntities?.status === 'ok' ? worstTaxEntity(taxEntities.taxEntities) : null;
+
   return (
     <FarmSectionLayout user={load.user} farmId={id} section="summary">
       {load.status === 'ok' && (
@@ -31,6 +45,7 @@ export default async function FarmPage({ params, searchParams }: FarmPageProps) 
           greeting={greetingFor(new Date())}
           viewerFirstName={load.user.firstName}
           toolbar={<HeaderActions />}
+          taxAlert={taxAlert}
         />
       )}
     </FarmSectionLayout>

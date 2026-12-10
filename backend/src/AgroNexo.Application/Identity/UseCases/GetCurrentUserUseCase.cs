@@ -46,7 +46,8 @@ public class GetCurrentUserUseCase : IGetCurrentUserUseCase
                 IsRegistered = true,
                 UserType = UserType.Professional,
                 PublicId = professional.PublicId,
-                FirstName = professional.FirstName
+                FirstName = professional.FirstName,
+                ProfessionalRole = professional.Role
             };
         }
 

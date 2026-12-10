@@ -25,6 +25,7 @@ import {
 import { IconButton } from '@/ui/components/IconButton';
 import { SectionHeader } from '@/ui/components/SectionHeader';
 import { toast } from '@/ui/components/Toaster';
+import { canSeeTaxData } from '../../lib/farm-sections';
 import NewCampaignDrawer from '../dashboard/NewCampaignDrawer';
 import CampaignSelect from './CampaignSelect';
 import FarmDetailsPopover from './FarmDetailsPopover';
@@ -214,6 +215,7 @@ export default function FarmWorkspaceFrame({
           section={section}
           campaignParam={campaignParam}
           openOrderCount={openOrderCount}
+          showTaxData={canSeeTaxData(workspace)}
         />
 
         {children}

@@ -9,6 +9,8 @@ const SECTION_BY_SEGMENT: Record<string, FarmSection> = {
   lots: 'lots',
   plan: 'plan',
   team: 'team',
+  'tax-data': 'taxData',
+  'tax-documents': 'taxDocuments',
 };
 
 // Si algo falla al armar una solapa del campo, el mismo error que cuando el servidor no responde, con reintentar.

@@ -4,6 +4,9 @@ using AgroNexo.Domain.Interfaces;
 using AgroNexo.Infrastructure.Data;
 using AgroNexo.Infrastructure.Repositories;
 using AgroNexo.Infrastructure.Services;
+using AgroNexo.Infrastructure.Storage;
+using Google.Apis.Auth.OAuth2;
+using Google.Cloud.Storage.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,6 +47,29 @@ public static class DependencyInjection
         services.AddScoped<ILotTagRepository, LotTagRepository>();
         services.AddScoped<IFarmActivityRepository, FarmActivityRepository>();
         services.AddScoped<IWorkOrderShareTokenRepository, WorkOrderShareTokenRepository>();
+        services.AddScoped<ITaxEntityRepository, TaxEntityRepository>();
+        services.AddScoped<ITaxDeadlineRepository, TaxDeadlineRepository>();
+        services.AddScoped<ITaxDocumentRepository, TaxDocumentRepository>();
+
+        // Archivos subidos (documentos del mes): Firebase Storage si hay bucket configurado; si no, una carpeta local.
+        var firebaseBucket = configuration["Storage:FirebaseBucket"];
+        if (!string.IsNullOrWhiteSpace(firebaseBucket))
+        {
+            var credentialsPath = configuration["Storage:CredentialsPath"];
+            services.AddSingleton<IFileStorage>(_ => new FirebaseFileStorage(
+                string.IsNullOrWhiteSpace(credentialsPath)
+                    ? StorageClient.Create()
+                    : StorageClient.Create(CredentialFactory
+                        .FromFile<ServiceAccountCredential>(credentialsPath)
+                        .ToGoogleCredential()),
+                firebaseBucket));
+        }
+        else
+        {
+            var localPath = configuration["Storage:LocalPath"]
+                ?? Path.Combine(AppContext.BaseDirectory, "App_Data", "uploads");
+            services.AddSingleton<IFileStorage>(_ => new LocalFileStorage(localPath));
+        }
 
         // PDF de las órdenes de trabajo (QuestPDF)
         services.AddSingleton<IWorkOrderPdfRenderer, QuestPdfWorkOrderRenderer>();

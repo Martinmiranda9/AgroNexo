@@ -1,6 +1,7 @@
 import type { IconType } from 'react-icons';
 import {
   MdOutlineAgriculture,
+  MdOutlineBusinessCenter,
   MdOutlineGridView,
   MdOutlineHandshake,
   MdOutlineSearch,
@@ -27,6 +28,16 @@ export const NAV: Record<AppUser['role'], NavItem[]> = {
     { href: ROUTES.farms, label: 'Campos', icon: MdOutlineAgriculture },
   ],
 };
+
+/** El menú de quien mira: el contador suma "Cartera" arriba de todo (M14.5). */
+export function navFor(user: Pick<AppUser, 'role' | 'professionalRole'>): NavItem[] {
+  if (user.role === 'Professional' && user.professionalRole === 'Accountant')
+    return [
+      { href: ROUTES.portfolio, label: 'Cartera', icon: MdOutlineBusinessCenter },
+      ...NAV.Professional,
+    ];
+  return NAV[user.role];
+}
 
 /** Ítem activo: la sección exacta o una pantalla de adentro (`/farms/123` marca "Campos"). */
 export const isActiveHref = (pathname: string, href: string) =>
@@ -69,6 +80,17 @@ const GUIDES: { match: (pathname: string) => boolean; guide: ScreenGuide }[] = [
         'Acá están las solicitudes de trabajo entre productores y profesionales.',
         'Abrí una para ver la zona, las hectáreas, la urgencia y lo que se necesita.',
         'Con la solicitud aceptada, las dos partes ven el contacto de la otra.',
+      ],
+    },
+  },
+  {
+    match: (pathname) => pathname.startsWith(ROUTES.portfolio),
+    guide: {
+      title: 'Cartera',
+      steps: [
+        'Están todos los CUIT de los campos donde sos el contador del equipo.',
+        'Arriba, lo que hay que atender primero: estado fiscal en rojo, vencimientos y documentos que faltan.',
+        'En cada cliente cambiás el cierre del mes; con el mes cerrado sus documentos no cambian.',
       ],
     },
   },

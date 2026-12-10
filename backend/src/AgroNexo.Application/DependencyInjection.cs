@@ -7,6 +7,8 @@ using AgroNexo.Application.Matching.ScoringEngine;
 using AgroNexo.Application.Matching.UseCases;
 using AgroNexo.Application.Producers.UseCases;
 using AgroNexo.Application.Professionals.UseCases;
+using AgroNexo.Application.Taxes.Services;
+using AgroNexo.Application.Taxes.UseCases;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -63,6 +65,16 @@ public static class DependencyInjection
         services.AddScoped<IManageWorkOrderShareLinksUseCase, ManageWorkOrderShareLinksUseCase>();
         services.AddScoped<IExportWorkOrderPdfUseCase, ExportWorkOrderPdfUseCase>();
         services.AddScoped<IGetFarmDashboardUseCase, GetFarmDashboardUseCase>();
+
+        // Espacio del contador: datos fiscales del campo
+        services.AddScoped<IManageFarmTaxEntitiesUseCase, ManageFarmTaxEntitiesUseCase>();
+        services.AddScoped<ITaxStatusResponseFactory, TaxStatusResponseFactory>();
+        services.AddScoped<IManageTaxStatusUseCase, ManageTaxStatusUseCase>();
+        services.AddScoped<ITaxDataAccess, TaxDataAccess>();
+        services.AddScoped<ITaxDeadlineService, TaxDeadlineService>();
+        services.AddScoped<IManageTaxDeadlinesUseCase, ManageTaxDeadlinesUseCase>();
+        services.AddScoped<IManageTaxDocumentsUseCase, ManageTaxDocumentsUseCase>();
+        services.AddScoped<IGetAccountantPortfolioUseCase, GetAccountantPortfolioUseCase>();
 
         // Matching Use Cases
         services.AddScoped<IGenerateMatchRecommendationsUseCase, GenerateMatchRecommendationsUseCase>();
