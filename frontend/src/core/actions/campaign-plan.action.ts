@@ -2,6 +2,7 @@
 
 import { getBackendToken } from '@/core/auth/server';
 import {
+  EXPECTED_YIELD_MAX,
   PLAN_BATCH_MAX,
   VARIETY_MAX,
   type CampaignPlan,
@@ -68,6 +69,12 @@ export async function getCampaignPlanSuggestionAction(
   }
 }
 
+/** Rinde esperado válido (mayor a cero y dentro del tope del backend) o `null`. */
+const positiveOrNull = (value: number | null | undefined) =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= EXPECTED_YIELD_MAX
+    ? value
+    : null;
+
 /** Lo que viaja al backend: textos recortados y vacíos como `null`. */
 function planBody(input: CampaignPlanEntryInput) {
   const variety = input.variety?.trim().slice(0, VARIETY_MAX) || null;
@@ -84,6 +91,7 @@ function planBody(input: CampaignPlanEntryInput) {
     plannedHectares: finite(input.plannedHectares),
     plannedSowingDate: input.plannedSowingDate || null,
     expectedHarvestDate: input.expectedHarvestDate || null,
+    expectedYieldKgPerHa: positiveOrNull(input.expectedYieldKgPerHa),
   };
 }
 

@@ -57,6 +57,9 @@ public class CampaignPlanEntryResponse
     public DateOnly? PlannedSowingDate { get; set; }
     public DateOnly? ExpectedHarvestDate { get; set; }
 
+    /// <summary>Rinde esperado en kg/ha; <c>null</c> si no se cargó.</summary>
+    public decimal? ExpectedYieldKgPerHa { get; set; }
+
     /// <summary>Fecha de la primera siembra en proceso o finalizada; <c>null</c> si todavía no se sembró.</summary>
     public DateOnly? ActualSowingDate { get; set; }
 

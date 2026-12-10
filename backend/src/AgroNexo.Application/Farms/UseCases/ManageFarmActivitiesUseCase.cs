@@ -148,9 +148,35 @@ public class ManageFarmActivitiesUseCase : IManageFarmActivitiesUseCase
             request.Note,
             ToAppliedDoses(request.AppliedInputs),
             StatusActor.Team(access.Professional?.Id));
+        await ApplyHarvestProductionAsync(activity, request, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return await BuildResponseAsync(activity, access, cancellationToken);
+    }
+
+    /// <summary>
+    /// La producción de una orden de cosecha, atada al cultivo del lote que se cosechó. Sin kg, la orden queda sin
+    /// producción (también si la tenía de antes).
+    /// </summary>
+    private async Task ApplyHarvestProductionAsync(FarmActivity activity, ExecuteFarmActivityRequest request, CancellationToken cancellationToken)
+    {
+        if (!request.HarvestedKg.HasValue)
+        {
+            activity.ClearHarvestProduction();
+            return;
+        }
+
+        var lot = activity.LotId.HasValue
+            ? await _lotRepository.GetByIdAsync(activity.FarmId, activity.LotId.Value, cancellationToken)
+            : null;
+        var crop = lot != null && activity.CampaignId.HasValue
+            ? HarvestYield.HarvestedCrop(lot.CropsIn(activity.CampaignId.Value), activity.ExecutedOn ?? activity.Date, request.HarvestLotCropId)
+            : null;
+
+        if (activity.Type == FarmActivityType.Harvest && lot != null && activity.CampaignId.HasValue && crop == null)
+            throw new DomainValidationException(nameof(request.HarvestLotCropId), "Elegí un cultivo del lote en esta campaña.");
+
+        activity.RecordHarvestProduction(crop?.Id ?? Guid.Empty, request.HarvestedKg.Value, request.MoisturePercent);
     }
 
     public async Task<FarmActivityResponse> DuplicateAsync(Guid farmId, Guid activityId, DuplicateFarmActivityRequest request, string firebaseUid, CancellationToken cancellationToken = default)

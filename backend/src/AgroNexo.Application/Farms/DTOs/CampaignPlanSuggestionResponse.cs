@@ -38,4 +38,7 @@ public class CampaignPlanSuggestedEntryResponse
     public decimal PlannedHectares { get; set; }
     public DateOnly? PlannedSowingDate { get; set; }
     public DateOnly? ExpectedHarvestDate { get; set; }
+
+    /// <summary>Rinde esperado de la campaña de origen; vacío si el cultivo rota.</summary>
+    public decimal? ExpectedYieldKgPerHa { get; set; }
 }

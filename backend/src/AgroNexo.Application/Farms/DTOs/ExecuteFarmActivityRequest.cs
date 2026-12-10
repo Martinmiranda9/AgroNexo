@@ -19,6 +19,21 @@ public class ExecuteFarmActivityRequest
 
     [MaxLength(20, ErrorMessage = "Una orden puede tener hasta 20 insumos.")]
     public List<AppliedInputRequest> AppliedInputs { get; set; } = new();
+
+    /// <summary>
+    /// Producción de una orden de cosecha, en kg. Sin dato, la orden se finaliza sin producción (y no suma al rinde).
+    /// </summary>
+    [Range(0.01, 1_000_000_000, ErrorMessage = "La producción tiene que ser mayor a cero.")]
+    public decimal? HarvestedKg { get; set; }
+
+    [Range(0, 100, ErrorMessage = "La humedad va de 0 a 100 %.")]
+    public decimal? MoisturePercent { get; set; }
+
+    /// <summary>
+    /// Cultivo del lote que se cosechó. Sin dato: el único del lote en la campaña o, con doble cultivo, el de cosecha
+    /// esperada más cerca de la fecha (sin fechas, el de primera).
+    /// </summary>
+    public Guid? HarvestLotCropId { get; set; }
 }
 
 /// <summary>

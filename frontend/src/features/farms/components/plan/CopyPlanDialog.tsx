@@ -119,7 +119,7 @@ export default function CopyPlanDialog({
       farmId,
       campaignId,
       chosen.map(({ entry, crop }) => {
-        // Si se cambió el cultivo a mano, la variedad y la densidad del original ya no sirven.
+        // Si se cambió el cultivo a mano, la variedad, la densidad y el rinde esperado del original ya no sirven.
         const changed = crop !== entry.crop;
         return {
           lotId: entry.lotId,
@@ -131,6 +131,7 @@ export default function CopyPlanDialog({
           plannedHectares: entry.plannedHectares,
           plannedSowingDate: entry.plannedSowingDate,
           expectedHarvestDate: entry.expectedHarvestDate,
+          expectedYieldKgPerHa: changed ? null : entry.expectedYieldKgPerHa,
         };
       })
     );

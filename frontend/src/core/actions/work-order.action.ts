@@ -7,6 +7,7 @@ import {
   type FarmActivity,
   type FarmMutationResult,
 } from '@/core/models/farm-dashboard.model';
+import { HARVEST_KG_MAX, MOISTURE_MAX } from '@/core/models/harvest.model';
 import {
   ASSIGNEE_NAME_MAX,
   PRODUCT_NAME_MAX,
@@ -133,11 +134,26 @@ export async function executeWorkOrderAction(
   if (applied.some((i) => !isPositiveNumber(i.appliedDose)))
     return { status: 'invalid', message: null };
 
+  // La producción de una cosecha es opcional; si viene, con kg y una humedad de 0 a 100 %.
+  const harvestedKg = input.harvestedKg ?? null;
+  const moisture = harvestedKg === null ? null : (input.moisturePercent ?? null);
+  if (harvestedKg !== null && (!isPositiveNumber(harvestedKg) || harvestedKg > HARVEST_KG_MAX))
+    return { status: 'invalid', message: null };
+  if (
+    moisture !== null &&
+    !(Number.isFinite(moisture) && moisture >= 0 && moisture <= MOISTURE_MAX)
+  )
+    return { status: 'invalid', message: null };
+
   return farmMutation<FarmActivity>(`${activitiesPath(farmId)}/${activityId}/execution`, 'POST', {
     executedOn: input.executedOn,
     executedHectares: input.executedHectares,
     note: note || null,
     appliedInputs: applied,
+    harvestedKg,
+    moisturePercent: moisture,
+    harvestLotCropId:
+      harvestedKg !== null && isGuid(input.harvestLotCropId) ? input.harvestLotCropId : null,
   });
 }
 

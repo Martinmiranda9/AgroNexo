@@ -4,7 +4,8 @@ namespace AgroNexo.Domain.ValueObjects;
 
 /// <summary>
 /// Lo que se planifica de un cultivo en un lote para la campaña: qué, de primera o de segunda, con qué variedad y
-/// densidad, sobre cuántas hectáreas y para cuándo. Sin hectáreas, se toman las del lote.
+/// densidad, sobre cuántas hectáreas, para cuándo y cuánto se espera que rinda (para el presupuesto). Sin hectáreas, se
+/// toman las del lote.
 /// </summary>
 public sealed record CropPlan(
     CropType Crop,
@@ -14,4 +15,5 @@ public sealed record CropPlan(
     SeedingRateUnit? SeedingRateUnit,
     decimal? PlannedHectares,
     DateOnly? PlannedSowingDate,
-    DateOnly? ExpectedHarvestDate);
+    DateOnly? ExpectedHarvestDate,
+    decimal? ExpectedYieldKgPerHa = null);

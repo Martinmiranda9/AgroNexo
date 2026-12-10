@@ -17,6 +17,8 @@ export interface CampaignPlanEntry {
   exceedsLotHectares: boolean;
   plannedSowingDate: IsoDate | null;
   expectedHarvestDate: IsoDate | null;
+  /** Rinde esperado en kg/ha, para el presupuesto; `null` (o sin dato) si no se cargó. */
+  expectedYieldKgPerHa?: number | null;
   /** Primera siembra en proceso o finalizada; `null` si todavía no se sembró. */
   actualSowingDate: IsoDate | null;
   sownHectares: number;
@@ -79,6 +81,8 @@ export interface CampaignPlanSuggestedEntry {
   plannedHectares: number;
   plannedSowingDate: IsoDate | null;
   expectedHarvestDate: IsoDate | null;
+  /** El de la campaña de origen; vacío si el cultivo rota. */
+  expectedYieldKgPerHa: number | null;
 }
 
 /** El plan de un cultivo, completo: sin hectáreas, el backend toma las del lote. */
@@ -91,6 +95,8 @@ export interface CampaignPlanEntryInput {
   plannedHectares: number | null;
   plannedSowingDate: IsoDate | null;
   expectedHarvestDate: IsoDate | null;
+  /** Rinde esperado en kg/ha (opcional). */
+  expectedYieldKgPerHa: number | null;
 }
 
 export interface NewCampaignPlanEntryInput extends CampaignPlanEntryInput {
@@ -111,4 +117,5 @@ export type GetCampaignPlanSuggestionResult =
 
 /** Mismos límites que `CampaignPlanEntryRequest` y `CampaignPlanBatchRequest`. */
 export const VARIETY_MAX = 80;
+export const EXPECTED_YIELD_MAX = 100_000;
 export const PLAN_BATCH_MAX = 200;

@@ -119,6 +119,12 @@ public class FarmActivityExecutionResponse
     public decimal? HectaresDeviation { get; set; }
 
     public bool HectaresDeviateFromPlanned { get; set; }
+
+    /// <summary>Producción de una orden de cosecha: el cultivo cosechado, kg, humedad y kg/ha (si hay hectáreas).</summary>
+    public Guid? HarvestLotCropId { get; set; }
+    public decimal? HarvestedKg { get; set; }
+    public decimal? MoisturePercent { get; set; }
+    public decimal? YieldKgPerHa { get; set; }
 }
 
 /// <summary>

@@ -15,6 +15,7 @@ export const FARM_SECTIONS: FarmSectionTab[] = [
   { section: 'workOrders', label: 'Órdenes', loadingLabel: 'las órdenes del campo' },
   { section: 'lots', label: 'Lotes', loadingLabel: 'los lotes del campo' },
   { section: 'plan', label: 'Campaña', loadingLabel: 'la campaña del campo' },
+  { section: 'harvest', label: 'Cosecha', loadingLabel: 'la cosecha del campo' },
   { section: 'team', label: 'Equipo', loadingLabel: 'el equipo del campo' },
   {
     section: 'taxData',

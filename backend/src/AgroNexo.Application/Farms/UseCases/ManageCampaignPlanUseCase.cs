@@ -316,7 +316,8 @@ public class ManageCampaignPlanUseCase : IManageCampaignPlanUseCase
         request.SeedingRateUnit,
         request.PlannedHectares,
         request.PlannedSowingDate,
-        request.ExpectedHarvestDate);
+        request.ExpectedHarvestDate,
+        request.ExpectedYieldKgPerHa);
 
     private static CampaignPlanEntryResponse ToResponse(Lot lot, LotCrop crop, IReadOnlyDictionary<Guid, SownCrop> sown)
     {
@@ -334,6 +335,7 @@ public class ManageCampaignPlanUseCase : IManageCampaignPlanUseCase
             ExceedsLotHectares = crop.PlannedHectares > lot.Hectares,
             PlannedSowingDate = crop.PlannedSowingDate,
             ExpectedHarvestDate = crop.ExpectedHarvestDate,
+            ExpectedYieldKgPerHa = crop.ExpectedYieldKgPerHa,
             ActualSowingDate = progress.ActualSowingDate,
             SownHectares = progress.SownHectares,
             Progress = SowingProgress.Ratio(progress.SownHectares, crop.PlannedHectares),
@@ -341,7 +343,7 @@ public class ManageCampaignPlanUseCase : IManageCampaignPlanUseCase
         };
     }
 
-    /// <summary>El cultivo con la rotación sugerida; si rota, sin variedad ni densidad. Fechas corridas un año.</summary>
+    /// <summary>El cultivo con la rotación sugerida; si rota, sin variedad, densidad ni rinde esperado. Fechas corridas un año.</summary>
     private static CampaignPlanSuggestedEntryResponse Suggest(Lot lot, LotCrop crop)
     {
         var next = CropRotation.Next(crop.Crop);
@@ -361,7 +363,8 @@ public class ManageCampaignPlanUseCase : IManageCampaignPlanUseCase
             SeedingRateUnit = rotated ? null : crop.SeedingRateUnit,
             PlannedHectares = crop.PlannedHectares,
             PlannedSowingDate = crop.PlannedSowingDate?.AddYears(1),
-            ExpectedHarvestDate = crop.ExpectedHarvestDate?.AddYears(1)
+            ExpectedHarvestDate = crop.ExpectedHarvestDate?.AddYears(1),
+            ExpectedYieldKgPerHa = rotated ? null : crop.ExpectedYieldKgPerHa
         };
     }
 }
