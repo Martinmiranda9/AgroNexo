@@ -185,8 +185,9 @@
 
   /* Sombras de Cashmere (suaves, con hairline), teñidas de pine en vez del gris cálido original. */
   --shadow-xs: 0 0.0625rem 0.125rem color-mix(in oklch, var(--color-pine) 5%, transparent);
+  /* El filo de las cards se lee como un borde fino: sage-300 sobre el lienzo sage-100 (antes pine al 5 %, casi invisible). */
   --shadow-sm:
-    0 0 0 0.0625rem color-mix(in oklch, var(--color-pine) 5%, transparent),
+    0 0 0 0.0625rem var(--color-sage-300),
     0 0.0625rem 0.125rem color-mix(in oklch, var(--color-pine) 5%, transparent);
   --shadow-md:
     0 0 0 0.0625rem color-mix(in oklch, var(--color-pine) 4%, transparent),
