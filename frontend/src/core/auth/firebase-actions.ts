@@ -21,9 +21,13 @@ import { firebaseAuth } from './firebase-client';
  */
 
 const ERROR_MESSAGES: Record<string, string> = {
-  'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+  // Firebase devuelve el mismo código cuando la contraseña está mal y cuando la cuenta se creó con Google
+  // (protección contra enumeración de correos), así que el mensaje nombra las dos salidas en vez de afirmar una.
+  'auth/invalid-credential':
+    'No pudimos entrar con ese correo y contraseña. Si creaste tu cuenta con Google, entrá con el botón de Google.',
   'auth/wrong-password': 'Correo o contraseña incorrectos.',
-  'auth/user-not-found': 'Correo o contraseña incorrectos.',
+  'auth/user-not-found':
+    'No pudimos entrar con ese correo y contraseña. Si creaste tu cuenta con Google, entrá con el botón de Google.',
   'auth/email-already-in-use': 'Ya existe una cuenta con ese correo. Iniciá sesión.',
   'auth/weak-password': 'La contraseña es muy débil.',
   'auth/invalid-email': 'Ingresá un correo válido.',

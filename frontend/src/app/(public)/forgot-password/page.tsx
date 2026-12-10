@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ForgotPasswordForm from '@/features/auth/components/ForgotPasswordForm';
 
 export const metadata: Metadata = {
-  title: 'Restablecer contraseña | AgroNexo',
+  title: 'Restablecer contraseña',
 };
 
 export default function ForgotPasswordPage() {
