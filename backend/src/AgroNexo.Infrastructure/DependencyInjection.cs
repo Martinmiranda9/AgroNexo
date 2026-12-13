@@ -55,14 +55,24 @@ public static class DependencyInjection
         var firebaseBucket = configuration["Storage:FirebaseBucket"];
         if (!string.IsNullOrWhiteSpace(firebaseBucket))
         {
+            // La credencial va como JSON en una variable de entorno (hosting sin archivos legibles por un usuario sin
+            // privilegios) o como archivo; sin ninguna de las dos, la de GOOGLE_APPLICATION_CREDENTIALS.
+            var credentialsJson = configuration["Storage:CredentialsJson"];
             var credentialsPath = configuration["Storage:CredentialsPath"];
-            services.AddSingleton<IFileStorage>(_ => new FirebaseFileStorage(
-                string.IsNullOrWhiteSpace(credentialsPath)
-                    ? StorageClient.Create()
-                    : StorageClient.Create(CredentialFactory
-                        .FromFile<ServiceAccountCredential>(credentialsPath)
-                        .ToGoogleCredential()),
-                firebaseBucket));
+            services.AddSingleton<IFileStorage>(_ =>
+            {
+                var client = !string.IsNullOrWhiteSpace(credentialsJson)
+                    ? StorageClient.Create(CredentialFactory
+                        .FromJson<ServiceAccountCredential>(credentialsJson)
+                        .ToGoogleCredential())
+                    : !string.IsNullOrWhiteSpace(credentialsPath)
+                        ? StorageClient.Create(CredentialFactory
+                            .FromFile<ServiceAccountCredential>(credentialsPath)
+                            .ToGoogleCredential())
+                        : StorageClient.Create();
+
+                return new FirebaseFileStorage(client, firebaseBucket);
+            });
         }
         else
         {

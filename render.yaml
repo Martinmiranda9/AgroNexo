@@ -1,0 +1,33 @@
+# API de AgroNexo en Render (Blueprint). La base va en Neon y el frontend en Vercel.
+# Paso a paso: docs/deploy.md
+services:
+  - type: web
+    name: agronexo-api
+    runtime: docker
+    plan: free
+    region: virginia # La misma zona que la base de Neon (AWS us-east-1). No se puede cambiar después.
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # Publica solo si pasó el CI
+    envVars:
+      - key: PORT
+        value: "8080" # El puerto en el que escucha el Dockerfile
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: Https__DisableRedirection
+        value: "true" # El TLS lo termina el proxy de Render
+      - key: Firebase__ProjectId
+        value: agronexo-15cba
+      - key: Cors__AllowedOrigins__0
+        value: https://agro-nexo.vercel.app
+      # Render pide estos valores al crear el servicio: no se versionan.
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Storage__FirebaseBucket
+        sync: false
+      - key: Storage__CredentialsJson
+        sync: false
